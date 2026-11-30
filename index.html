@@ -131,7 +131,7 @@ td.empty{color:var(--mu);padding:28px}
 /* Modal */
 .mod{position:fixed;inset:0;background:rgba(3,7,18,.65);backdrop-filter:blur(10px);display:none;place-items:center;z-index:50;padding:12px}
 .mod.on{display:grid}
-.mod form,.pbox{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:26px;width:min(640px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px;box-shadow:0 25px 50px -12px rgba(0,0,0,.4)}
+.mod form,.pbox{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:26px;width:min(720px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px;box-shadow:0 25px 50px -12px rgba(0,0,0,.4)}
 .mod label,.mod .fl{font-size:13px;font-weight:700;display:grid;gap:5px;color:var(--tx)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hide{display:none!important}
@@ -514,32 +514,41 @@ function opsDash(){
 function openEditExcelSections(){
   if(!head)return;
   $('#f').innerHTML=`<h3 style="margin:0">⚙️ แก้ไขข้อมูลตารางสรุปยอดดำเนินการ</h3>
-  <p style="color:var(--mu);font-size:12.5px;margin:0">คุณสามารถปรับแต่งรายการหมวดงาน ยอดขาย ต้นทุน ยอดรวม PO และหมายเหตุได้ที่นี่</p>
+  <p style="color:var(--mu);font-size:12.5px;margin:0">ปรับแต่งหมวดงาน ยอดขาย จำนวนชุดและยอดรวมของ PR, ต้นทุน, จำนวนชุดและยอดรวมของ PO และหมายเหตุ</p>
   <div id="excel-form-sections" style="display:grid;gap:16px;max-height:60vh;overflow-y:auto;padding-right:4px">
     ${ExcelSections.map((sec,sIdx)=>`<div style="border:1px solid var(--bd);padding:14px;border-radius:14px;background:var(--soft)">
-      <b style="color:var(--pri);font-size:14px;display:block;margin-bottom:8px">📌 หมวด: ${sec.title}</b>
-      <div style="display:grid;gap:8px">
-        ${sec.items.map((it,iIdx)=>`<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:6px;align-items:center">
-          <input placeholder="ชื่องาน" value="${esc(it.name)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].name=this.value">
-          <input type="number" step="any" placeholder="ยอดขาย" value="${it.val}" oninput="ExcelSections[${sIdx}].items[${iIdx}].val=num(this.value)">
-          <input type="number" step="any" placeholder="ต้นทุน" value="${it.cost}" oninput="ExcelSections[${sIdx}].items[${iIdx}].cost=num(this.value)">
-          <input type="number" step="any" placeholder="ยอดรวม PO" value="${it.poTotal}" oninput="ExcelSections[${sIdx}].items[${iIdx}].poTotal=num(this.value)">
-          <input placeholder="หมายเหตุ" value="${esc(it.note)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].note=this.value">
+      <b style="color:var(--pri);font-size:14px;display:block;margin-bottom:10px">📌 หมวด: ${sec.title}</b>
+      <div style="display:grid;gap:10px">
+        ${sec.items.map((it,iIdx)=>`<div style="border:1px dashed var(--bd);padding:10px;border-radius:10px;background:var(--card);display:grid;gap:8px">
+          <div class="two">
+            <label>ชื่องาน<input value="${esc(it.name)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].name=this.value"></label>
+            <label>ยอดขาย (บาท)<input type="number" step="any" value="${it.val}" oninput="ExcelSections[${sIdx}].items[${iIdx}].val=num(this.value)"></label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 2fr 1fr 2fr;gap:8px">
+            <label>PR / ชุด<input value="${esc(it.prQty)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].prQty=this.value"></label>
+            <label>ยอดรวม PR<input type="number" step="any" value="${it.prTotal}" oninput="ExcelSections[${sIdx}].items[${iIdx}].prTotal=num(this.value)"></label>
+            <label>PO / ชุด<input value="${esc(it.poQty)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].poQty=this.value"></label>
+            <label>ยอดรวม PO<input type="number" step="any" value="${it.poTotal}" oninput="ExcelSections[${sIdx}].items[${iIdx}].poTotal=num(this.value)"></label>
+          </div>
+          <div class="two">
+            <label>ต้นทุน (บาท)<input type="number" step="any" value="${it.cost}" oninput="ExcelSections[${sIdx}].items[${iIdx}].cost=num(this.value)"></label>
+            <label>หมายเหตุ<input value="${esc(it.note)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].note=this.value"></label>
+          </div>
         </div>`).join('')}
       </div>
     </div>`).join('')}
   </div>
   <div class="tools" style="justify-content:flex-end;margin-top:10px">
-    <button type="button" class="btn" onclick="closeMod()">ยกเลิก</button>
+    <button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button>
     <button type="button" class="btn d" onclick="saveExcelSections()">บันทึกข้อมูลตาราง</button>
   </div>`;
-  mod.classList.add('on');
+  document.getElementById('mod').classList.add('on');
 }
 
 async function saveExcelSections(){
   await w(async()=>{
     await db.doc('settings/excel_sections').set({sections:ExcelSections});
-    toast('✅ บันทึกข้อมูลตารางสรุปยอดแล้ว');playBeep('success');closeMod();render();
+    toast('✅ บันทึกข้อมูลตารางสรุปยอดแล้ว');playBeep('success');document.getElementById('mod').classList.remove('on');render();
   });
 }
 
@@ -860,14 +869,14 @@ function openPMProgress(id){
     </select>
   </label>
   <input type="hidden" name="progress" id="pm_prog_val" value="${currentProg}">
-  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="closeMod()">ยกเลิก</button><button class="btn d">บันทึกสถานะ</button></div>`;
-  mod.classList.add('on');
+  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button><button class="btn d">บันทึกสถานะ</button></div>`;
+  document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async e=>{
     e.preventDefault();
     const np=num($('#pm_prog_val').value);
     await w(async()=>{
       await db.doc('pm_tasks/'+id).update({progress:np});
-      toast('✅ อัปเดตสถานะ PM เรียบร้อยแล้ว');playBeep('success');closeMod();
+      toast('✅ อัปเดตสถานะ PM เรียบร้อยแล้ว');playBeep('success');document.getElementById('mod').classList.remove('on');
     });
   };
 }
@@ -901,11 +910,11 @@ function openPM(id){
   <button type="button" class="btn" onclick="addFilterRow()" style="font-size:12px;padding:6px 12px;width:fit-content">＋ เพิ่มชนิด Filter</button>
   <label style="margin-top:8px">หมายเหตุ<input name="note" value="${esc(x.note||'')}"></label>
   <div class="tools" style="justify-content:flex-end;margin-top:10px">
-    ${editPM?'<button type="button" class="btn" style="color:var(--rd);margin-right:auto" onclick="closeMod();delPM(\''+editPM.id+'\')">🗑 ลบรายการ</button>':''}
-    <button type="button" class="btn" onclick="closeMod()">ยกเลิก</button><button class="btn d">บันทึกข้อมูล PM</button>
+    ${editPM?'<button type="button" class="btn" style="color:var(--rd);margin-right:auto" onclick="document.getElementById(\'mod\').classList.remove(\'on\');delPM(\''+editPM.id+'\')">🗑 ลบรายการ</button>':''}
+    <button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button><button class="btn d">บันทึกข้อมูล PM</button>
   </div>`;
   
-  mod.classList.add('on');
+  document.getElementById('mod').classList.add('on');
   renderFilterRows(x.filters||[]);
 
   $('#f').onsubmit=async e=>{
@@ -931,7 +940,7 @@ function openPM(id){
     await w(async()=>{
       if(editPM){await db.doc('pm_tasks/'+editPM.id).update(data);toast('✅ บันทึกการแก้ไข PM แล้ว')}
       else{await db.doc('pm_tasks/'+uid()).set(data);toast('✅ เพิ่มรายการ PM ใหม่แล้ว')}
-      playBeep('success');closeMod();
+      playBeep('success');document.getElementById('mod').classList.remove('on');
     });
   };
 }
@@ -960,7 +969,7 @@ function addFilterRow(){
   container.appendChild(div);
 }
 
-const delPM=id=>confirm('ลบรายการ PM Maintenance นี้?')&&w(async()=>{await db.doc('pm_tasks/'+id).delete();toast('🗑 ลบรายการ PM แล้ว');playBeep('error');pm.classList.remove('on')});
+const delPM=id=>confirm('ลบรายการ PM Maintenance นี้?')&&w(async()=>{await db.doc('pm_tasks/'+id).delete();toast('🗑 ลบรายการ PM แล้ว');playBeep('error');document.getElementById('mod').classList.remove('on')});
 
 /* ---------- ปฏิทิน ---------- */
 function cal(){
@@ -988,15 +997,15 @@ function openE(id){
   $('#f').innerHTML=`<h3 style="margin:0">${e?'แก้ไขข้อมูลพนักงาน':'เพิ่มพนักงานใหม่'}</h3>
   <label>ชื่อ-นามสกุล<input name="name" required value="${esc(o.name)}"></label>
   <label>ตำแหน่ง<input name="role" value="${esc(o.role)}" placeholder="Staff"></label>
-  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="closeMod()">ยกเลิก</button><button class="btn d">บันทึก</button></div>`;
-  mod.classList.add('on');
+  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button><button class="btn d">บันทึก</button></div>`;
+  document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async ev=>{
     ev.preventDefault();
     const fd=new FormData(ev.target),data={name:fd.get('name').trim(),role:fd.get('role').trim()||'Staff'};
     if(!data.name)return alert('กรุณาระบุชื่อพนักงาน');
     await w(async()=>{
       if(e)await db.doc('employees/'+e.id).update(data);else await db.doc('employees/'+uid()).set(data);
-      toast('✅ บันทึกพนักงานแล้ว');playBeep('success');closeMod();
+      toast('✅ บันทึกพนักงานแล้ว');playBeep('success');document.getElementById('mod').classList.remove('on');
     });
   };
 }
@@ -1028,14 +1037,14 @@ function openProgress(id){
   <p style="margin:0;color:var(--mu);font-size:13px">${esc(t.title)}</p>
   <label>ความคืบหน้าปัจจุบัน: <span id="pv2">${t.progress}</span>%
   <input type="range" name="progress" min="0" max="100" step="5" value="${t.progress}" oninput="pv2.textContent=this.value"></label>
-  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="closeMod()">ยกเลิก</button><button class="btn d">บันทึกความคืบหน้า</button></div>`;
-  mod.classList.add('on');
+  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button><button class="btn d">บันทึกความคืบหน้า</button></div>`;
+  document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async e=>{
     e.preventDefault();
     const np=Math.round(+new FormData(e.target).get('progress'));
     await w(async()=>{
       await db.doc('tasks/'+id).update({progress:np,progressBy:head?'หัวหน้างาน':'พนักงาน'});
-      toast('✅ อัปเดตความคืบหน้าเป็น '+np+'% แล้ว');playBeep('success');closeMod();
+      toast('✅ อัปเดตความคืบหน้าเป็น '+np+'% แล้ว');playBeep('success');document.getElementById('mod').classList.remove('on');
     });
   };
 }
@@ -1098,11 +1107,11 @@ function openT(id,date){
   </div>
 
   <div class="tools" style="justify-content:flex-end;margin-top:6px">
-    ${edit?`<button type="button" class="btn" style="color:var(--rd);margin-right:auto" onclick="closeMod();delT('${esc(edit.id)}')">🗑 ลบงาน</button>`:''}
-    <button type="button" class="btn" onclick="closeMod()">ยกเลิก</button>
+    ${edit?`<button type="button" class="btn" style="color:var(--rd);margin-right:auto" onclick="document.getElementById(\'mod\').classList.remove(\'on\');delT('${esc(edit.id)}')">🗑 ลบงาน</button>`:''}
+    <button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button>
     <button class="btn d">บันทึกข้อมูล</button>
   </div>`;
-  mod.classList.add('on');$('#f').onsubmit=mainFormSubmit;
+  document.getElementById('mod').classList.add('on');$('#f').onsubmit=mainFormSubmit;
 }
 
 const mainFormSubmit=async e=>{
@@ -1117,7 +1126,7 @@ const mainFormSubmit=async e=>{
       const n=Math.max(0,...T.map(t=>parseInt(String(t.code||'').split('-')[1])||0))+1;
       await db.doc('tasks/'+uid()).set({...o,created:TODAY,code:'TSK-'+String(n).padStart(3,'0')});
     }
-    toast('✅ บันทึกเรียบร้อย');playBeep('success');closeMod();
+    toast('✅ บันทึกเรียบร้อย');playBeep('success');document.getElementById('mod').classList.remove('on');
   });
 };
 $('#f').onsubmit=mainFormSubmit;
