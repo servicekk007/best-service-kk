@@ -220,14 +220,6 @@ let T=[],PM=[],E=[],Contracts=[],Sales=[];
 
 let ExcelSections=[
   {
-    title: "งานโครงการ",
-    items: [
-      {name: "โคมไฟผ่าตัดแบบโคมคู่ชนิดติดเพดาน", val: 2800000, prQty: 1, prTotal: 2170000, cost: 10000, poQty: 1, poTotal: 2180000, note: "HY54"},
-      {name: "ชุดแขวนเครื่องมือทางการแพทย์ด้านวิสัญญี", val: 2523364.49, prQty: 1, prTotal: 1792523.36, cost: 0, poQty: 1, poTotal: 1792523.36, note: "HY56"},
-      {name: "โคมไฟผ่าตัดแบบโคมเดี่ยวดัดติดเพดาน", val: 1794392.52, prQty: 1, prTotal: 1471962.62, cost: 0, poQty: 1, poTotal: 1471962.62, note: "HY57"}
-    ]
-  },
-  {
     title: "งานสัญญาบริการ",
     items: [
       {name: "งานสัญญาบริการ", val: 2205133.79, prQty: "", prTotal: "", cost: 791000, poQty: "", poTotal: 791000, note: "KM01"},
@@ -439,66 +431,63 @@ function opsDash(){
   const sectionsHtml = ExcelSections.map((sec, secIdx) => {
     let sVal=0, sPr=0, sCost=0, sPo=0, sProfit=0;
     const rowsHtml = sec.items.map((it, idx) => {
-      const profit = it.val - it.cost;
+      const profit = num(it.val) - num(it.cost);
       sVal += num(it.val);
       sPr += num(it.prTotal);
       sCost += num(it.cost);
       sPo += num(it.poTotal);
       sProfit += profit;
-      return `<tr>
-        <td>${idx+1}</td>
-        <td class="l">${esc(it.name)}</td>
-        <td style="text-align:right">${money(it.val)}</td>
-        <td>${esc(it.prQty||'')}</td>
-        <td style="text-align:right">${it.prTotal?money(it.prTotal):''}</td>
-        <td style="text-align:right">${money(it.cost)}</td>
-        <td>${esc(it.poQty||'')}</td>
-        <td style="text-align:right">${it.poTotal?money(it.poTotal):''}</td>
+      return `<tr style="transition:all .15s">
+        <td style="font-weight:600;color:var(--mu)">${idx+1}</td>
+        <td class="l"><b>${esc(it.name)}</b></td>
+        <td style="text-align:right;font-weight:600">${money(it.val)}</td>
+        <td style="color:var(--mu)">${esc(it.prQty||'-')}</td>
+        <td style="text-align:right">${it.prTotal?money(it.prTotal):'-'}</td>
+        <td style="text-align:right;color:var(--yw)">${money(it.cost)}</td>
+        <td style="color:var(--mu)">${esc(it.poQty||'-')}</td>
+        <td style="text-align:right;color:var(--bl)">${it.poTotal?money(it.poTotal):'-'}</td>
         <td style="text-align:right;color:var(--gn);font-weight:700">${money(profit)}</td>
-        <td>${esc(it.note||'')}</td>
+        <td><span class="pill s-wait" style="font-size:11px">${esc(it.note||'-')}</span></td>
       </tr>`;
     }).join('');
 
     totalVal += sVal; totalPr += sPr; totalCost += sCost; totalPo += sPo; totalProfit += sProfit;
 
-    const isProj = secIdx === 0;
-    const subSumRow = isProj ? `<tr style="background:var(--soft);font-weight:700">
-      <td colspan="2" style="text-align:center">รวม</td>
-      <td style="text-align:right">${money(sVal)}</td>
-      <td></td>
-      <td style="text-align:right">${money(sPr)}</td>
-      <td style="text-align:right">${money(sCost)}</td>
-      <td></td>
-      <td style="text-align:right">${money(sPo)}</td>
-      <td style="text-align:right;color:var(--gn)">${money(sProfit)}</td>
-      <td></td>
-    </tr>` : '';
-
-    return `<div style="margin-bottom:20px">
-      <div style="background:var(--pri);color:#fff;padding:10px 16px;font-weight:700;border-radius:12px 12px 0 0;font-size:14px">${esc(sec.title)}</div>
+    return `<div style="margin-bottom:24px">
+      <div style="background:linear-gradient(135deg,var(--dk),var(--pri));color:#fff;padding:12px 18px;font-weight:700;border-radius:16px 16px 0 0;font-size:14.5px;letter-spacing:.3px;display:flex;align-items:center;gap:8px">📁 ${esc(sec.title)}</div>
       <div class="tcard" style="border-top-left-radius:0;border-top-right-radius:0">
         <table>
           <thead>
             <tr>
               <th rowspan="2" style="width:60px">ลำดับ</th>
               <th rowspan="2" style="text-align:left">หมวดงาน</th>
-              <th rowspan="2">ยอดขาย</th>
+              <th rowspan="2">ยอดขาย (บาท)</th>
               <th colspan="2">สถานะ PR</th>
-              <th rowspan="2">ต้นทุน</th>
+              <th rowspan="2">ต้นทุน (บาท)</th>
               <th colspan="2">สถานะ PO</th>
-              <th rowspan="2">กำไร</th>
+              <th rowspan="2">กำไร (บาท)</th>
               <th rowspan="2">หมายเหตุ</th>
             </tr>
             <tr>
-              <th>PR / ชุด</th>
-              <th>ยอดรวม / PR</th>
-              <th>PO / ชุด</th>
-              <th>ยอดรวม / PO</th>
+              <th style="font-size:11px">PR / ชุด</th>
+              <th style="font-size:11px">ยอดรวม / PR</th>
+              <th style="font-size:11px">PO / ชุด</th>
+              <th style="font-size:11px">ยอดรวม / PO</th>
             </tr>
           </thead>
           <tbody>
             ${rowsHtml}
-            ${subSumRow}
+            <tr style="background:var(--soft);font-weight:700;border-top:2px solid var(--bd)">
+              <td colspan="2" style="text-align:right;color:var(--mu)">รวม${esc(sec.title)}:</td>
+              <td style="text-align:right">${money(sVal)}</td>
+              <td></td>
+              <td style="text-align:right">${money(sPr)}</td>
+              <td style="text-align:right;color:var(--yw)">${money(sCost)}</td>
+              <td></td>
+              <td style="text-align:right;color:var(--bl)">${money(sPo)}</td>
+              <td style="text-align:right;color:var(--gn)">${money(sProfit)}</td>
+              <td></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -506,17 +495,17 @@ function opsDash(){
   }).join('');
 
   return `<div class="card hd">
-    <div><b style="font-size:18px">📊 5. ตารางสรุปยอดดำเนินการ 2569</b><p>ข้อมูลจำแนกตามหมวดงานโครงการ งานสัญญาบริการ และงานขายอะไหล่และซ่อม</p></div>
+    <div><b style="font-size:18px">📊 5. ตารางสรุปยอดดำเนินการ 2569</b><p>ข้อมูลจำแนกตามหมวดงานสัญญาบริการ และงานขายอะไหล่และซ่อม</p></div>
     <button class="btn d" onclick="openEditExcelSections()">⚙️ แก้ไขข้อมูลตารางสรุป</button>
   </div>
-  <div class="card" style="margin-top:16px;padding:16px">
+  <div class="card" style="margin-top:16px;padding:20px">
     ${sectionsHtml}
-    <div style="background:var(--dk);color:#fff;padding:14px 20px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px">
+    <div style="background:linear-gradient(135deg,var(--pri),var(--in));color:#fff;padding:16px 24px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px;box-shadow:0 10px 25px rgba(99,102,241,0.25)">
       <b style="font-size:16px">🏆 สรุปยอดรวมทั้งหมดทุกหมวดงาน</b>
-      <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:14px">
-        <div>ยอดขายรวม: <b>${money(totalVal)}</b></div>
-        <div>ยอดรวม PO: <b>${money(totalPo)}</b></div>
-        <div style="color:var(--gn)">กำไรรวม: <b>${money(totalProfit)}</b></div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:14px">
+        <div>ยอดขายรวม: <b>${money(totalVal)} บาท</b></div>
+        <div>ยอดรวม PO: <b>${money(totalPo)} บาท</b></div>
+        <div>กำไรรวม: <b style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:8px">${money(totalProfit)} บาท</b></div>
       </div>
     </div>
   </div>`;
@@ -525,7 +514,7 @@ function opsDash(){
 function openEditExcelSections(){
   if(!head)return;
   $('#f').innerHTML=`<h3 style="margin:0">⚙️ แก้ไขข้อมูลตารางสรุปยอดดำเนินการ</h3>
-  <p style="color:var(--mu);font-size:12.5px;margin:0">คุณสามารถปรับแต่งรายการหมวดงาน ยอดขาย ต้นทุน และหมายเหตุได้ที่นี่</p>
+  <p style="color:var(--mu);font-size:12.5px;margin:0">คุณสามารถปรับแต่งรายการหมวดงาน ยอดขาย ต้นทุน ยอดรวม PO และหมายเหตุได้ที่นี่</p>
   <div id="excel-form-sections" style="display:grid;gap:16px;max-height:60vh;overflow-y:auto;padding-right:4px">
     ${ExcelSections.map((sec,sIdx)=>`<div style="border:1px solid var(--bd);padding:14px;border-radius:14px;background:var(--soft)">
       <b style="color:var(--pri);font-size:14px;display:block;margin-bottom:8px">📌 หมวด: ${sec.title}</b>
