@@ -494,7 +494,7 @@ function opsDash(){
     </div>`;
   }).join('');
 
-  // คํานวณยอดตามสูตรที่ผู้ใช้ต้องการ
+  // คำนวณตามสูตรใหม่
   const contractVal = Contracts.reduce((s, c) => s + num(c.val), 0);
   const salesVal = Sales.reduce((s, x) => s + num(x.val), 0);
   const calcVal = contractVal + salesVal;
@@ -612,7 +612,7 @@ function contracts(){
   const tv=list.reduce((s,c)=>s+num(c.val),0),tc=list.reduce((s,c)=>s+num(c.cost),0),tp=list.reduce((s,c)=>s+profitOf(c),0);
   const c=(n,v,col)=>`<div class="card st"><small>${n}</small><div class="num m" style="color:${col}">${money(v)}<span>บาท</span></div></div>`;
   const statuses=[['','ทั้งหมด'],['เซ็นสัญญาแล้ว','เซ็นสัญญาแล้ว'],['รอดำเนินการ','รอดำเนินการ']];
-  return `<div class="card hd"><div><b style="font-size:18px">💼 บริหารสัญญาโครงการและรายได้</b><p>ข้อมูลสรุปโครงการ มูลค่า ต้นทุน และกำไร (จัดการได้เฉพาะหัวหน้างาน)</p></div><button class="btn d" onclick="openC()">＋ เพิ่มสัญญาโครงการ</button></div>
+  return `<div class="card hd"><div><b style="font-size:18px">💼 บริหารสัญญาโครงการและรายได้</b><p>ข้อมูลสรุปโครงการ มูลค่า ต้นทุน และกำไร (จัดการได้เฉพาะหัวหน้างาน)</p></div><div style="display:flex;gap:8px"><button class="btn" onclick="subView='ov5';view='ov';render()" style="background:var(--pri-light);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 30%,transparent)">📊 ไปตารางสรุปยอด</button><button class="btn d" onclick="openC()">＋ เพิ่มสัญญาโครงการ</button></div></div>
   <div class="card" style="margin-top:16px;padding:12px 16px;background:var(--soft)">
     <b style="font-size:12.5px;display:block;margin-bottom:8px">🔍 ค้นหาและตัวกรองสัญญาโครงการ</b>
     <div class="filter-pill-bar">${statuses.map(([v,l])=>`<button class="f-pill ${contractFlt.s===v?'active':''}" onclick="contractFlt.s='${v}';render()">${l}</button>`).join('')}</div>
@@ -710,7 +710,7 @@ function sales(){
   const c = (n, v, col) => `<div class="card st" style="padding:12px 16px"><small style="font-size:11px">${n}</small><div class="num m" style="font-size:20px;margin:4px 0 2px;color:${col}">${money(v)}<span>บาท</span></div></div>`;
   const statuses = [['','ทั้งหมด'],['รอวางบิล','รอวางบิล'],['วางบิลแล้ว','วางบิลแล้ว'],['เสนอให้กับทางโรงพยาบาลแล้ว','เสนอโรงพยาบาลแล้ว'],['อยู่ระหว่างรอดำเนินการ','รอดำเนินการ']];
   
-  return `<div class="card hd"><div><b style="font-size:18px">📈 งานขายและใบเสนอราคา</b><p>ข้อมูลโครงการซ่อมบำรุง, อะไหล่, ใบเสนอราคา และสรุปยอดขาย</p></div><button class="btn d" onclick="openS()">＋ เพิ่มรายการงานขาย</button></div>
+  return `<div class="card hd"><div><b style="font-size:18px">📈 งานขายและใบเสนอราคา</b><p>ข้อมูลโครงการซ่อมบำรุง, อะไหล่, ใบเสนอราคา และสรุปยอดขาย</p></div><div style="display:flex;gap:8px"><button class="btn" onclick="subView='ov5';view='ov';render()" style="background:var(--pri-light);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 30%,transparent)">📊 ไปตารางสรุปยอด</button><button class="btn d" onclick="openS()">＋ เพิ่มรายการงานขาย</button></div></div>
   <div class="card" style="margin-top:16px;padding:12px 16px;background:var(--soft)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
       <b style="font-size:12.5px">🔍 ค้นหาและตัวกรองข้อมูล</b>
