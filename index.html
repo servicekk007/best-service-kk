@@ -618,13 +618,13 @@ function openEditExcelSections(){
   document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async e=>{
     e.preventDefault();
-    try {
+    try{
       await db.doc('settings/excel_sections').set({sections:ExcelSections});
       toast('✅ บันทึกข้อมูลตารางสรุปยอดแล้ว');
       playBeep('success');
       document.getElementById('mod').classList.remove('on');
       render();
-    } catch(err) {
+    }catch(err){
       console.error(err);
       alert('บันทึกไม่สำเร็จ: ตรวจสอบการเข้าสู่ระบบและสิทธิ์การใช้งาน');
       playBeep('error');
