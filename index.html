@@ -235,6 +235,11 @@ let ExcelSections=[
   }
 ];
 
+let SalesSummary={
+  all: {val:10645669.45, ccs:3806683.47, pr:6838985.98, po:6838985.98},
+  billed: {val:8404485.19, ccs:2359999.21, po:6044485.98}
+};
+
 let view='ov',subView='ov1',head=false,cm=new Date(),flt={q:'',e:'',s:'',p:''},pmMonth='',pmFlt={q:''},salesYear='',salesFlt={q:'',s:''},contractFlt={q:'',s:''},db=null,edit=null,editPM=null,editC=null,editS=null,myId='';
 let loaded={t:false,pm:false,e:false};
 $('#today').textContent=TODAY;
@@ -408,7 +413,7 @@ function finDash(arr,o){
   if(!head)return lock(o.lock);
   const items=groupByLoc(arr),tv=arr.reduce((s,x)=>s+num(x.val),0),tc=arr.reduce((s,x)=>s+num(x.cost),0),tp=arr.reduce((s,x)=>s+profitOf(x),0);
   const c=(n,v,col)=>`<div class="card st"><small>${n}</small><div class="num m" style="color:${col}">${money(v)}<span>บาท</span></div></div>`;
-  return `<div class="card hd"><div><b style="font-size:18px">${o.title}</b><p>${o.desc}</p></div></div>
+  return `<div class="card hd"><div><b style="font-size:18px">${o.title}</b><p>${o.desc}</p></div><button class="btn" onclick="openSectionPopup('${o.type}')" style="background:var(--pri-light);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 30%,transparent)">🔍 ดูรายละเอียด / เมนูลัด</button></div>
   <div class="grid g4" style="margin-top:16px">${c(o.l1,tv,'var(--tx)')}${c(o.l2,tc,'var(--yw)')}${c(o.l3,tp,'var(--gn)')}<div class="card st"><small>${o.l4}</small><div class="num m" style="color:var(--bl)">${arr.length}<span>${o.unit}</span></div></div></div>
   <div class="card st" style="margin-top:16px;background:var(--soft);padding:16px"><div style="font-size:14px;font-weight:700;color:var(--pri);margin-bottom:4px">🏥 ${o.hosp}</div><div style="font-size:28px;font-weight:800">${items.length} <span style="font-size:14px;color:var(--mu);font-weight:400">แห่ง</span></div></div>
   <div class="grid g2" style="margin-top:16px">
@@ -421,8 +426,20 @@ function finDash(arr,o){
       <div class="legend"><span><i style="background:var(--yw)"></i>ต้นทุน</span><span><i style="background:var(--gn)"></i>กำไรสุทธิ</span></div>
     </div>${cpBars(items)}</div>`;
 }
-const contractsDash=()=>finDash(Contracts,{lock:'ข้อมูล Dashboard สัญญาโครงการ',title:'📊 Dashboard สรุปสัญญาโครงการและรายได้',desc:'วิเคราะห์มูลค่า ต้นทุน กำไร และสัดส่วนสัญญาบริการแยกตามโรงพยาบาล',l1:'มูลค่างานรวม (Pre-VAT)',l2:'ต้นทุนรวมทั้งหมด',l3:'กำไรรวมสุทธิ',l4:'สัญญาบริการทั้งหมด',unit:'สัญญา',hosp:'โรงพยาบาลที่ได้รับสัญญาบริการ',pieT:'สัดส่วนมูลค่างานแยกตามโรงพยาบาล',barT:'มูลค่าสัญญาตามโรงพยาบาล',color:'var(--pri)'});
-const salesDash=()=>finDash(Sales,{lock:'ข้อมูล Dashboard งานขาย',title:'📈 Dashboard สรุปงานขายและใบเสนอราคา',desc:'วิเคราะห์ยอดขาย ต้นทุน กำไร และสัดส่วนใบเสนอราคาแยกตามโรงพยาบาล',l1:'ยอดขายรวมทั้งหมด (Pre-VAT)',l2:'ต้นทุนงานขายรวม',l3:'กำไรงานขายสุทธิ',l4:'รายการงานขายทั้งหมด',unit:'รายการ',hosp:'โรงพยาบาลในระบบงานขาย',pieT:'สัดส่วนยอดขายแยกตามโรงพยาบาล',barT:'ยอดขายตามโรงพยาบาล',color:'var(--in)'});
+
+function openSectionPopup(type){
+  const isContract = type === 'contract';
+  $('#pb').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">${isContract?'💼 สัญญาโครงการและรายได้':'📈 งานขายและใบเสนอราคา'}</h3><button class="ib" onclick="document.getElementById('pm').classList.remove('on')">✕</button></div>
+  <p style="color:var(--mu);font-size:13px">คุณต้องการจัดการข้อมูลในส่วนนี้ หรือดูตารางสรุปยอดดำเนินการ?</p>
+  <div style="display:grid;gap:10px;margin-top:10px">
+    <button class="btn d" onclick="document.getElementById('pm').classList.remove('on');view='${isContract?'ct':'sl'}';render()">📂 ไปที่หน้าจัดการ${isContract?'สัญญาโครงการ':'งานขาย'}</button>
+    <button class="btn" onclick="document.getElementById('pm').classList.remove('on');subView='ov5';view='ov';render()" style="background:var(--pri-light);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 30%,transparent)">📊 ไปที่หน้าตารางสรุปยอดดำเนินการ (หัวข้อ 5)</button>
+  </div>`;
+  document.getElementById('pm').classList.add('on');
+}
+
+const contractsDash=()=>finDash(Contracts,{type:'contract',lock:'ข้อมูล Dashboard สัญญาโครงการ',title:'📊 Dashboard สรุปสัญญาโครงการและรายได้',desc:'วิเคราะห์มูลค่า ต้นทุน กำไร และสัดส่วนสัญญาบริการแยกตามโรงพยาบาล',l1:'มูลค่างานรวม (Pre-VAT)',l2:'ต้นทุนรวมทั้งหมด',l3:'กำไรรวมสุทธิ',l4:'สัญญาบริการทั้งหมด',unit:'สัญญา',hosp:'โรงพยาบาลที่ได้รับสัญญาบริการ',pieT:'สัดส่วนมูลค่างานแยกตามโรงพยาบาล',barT:'มูลค่าสัญญาตามโรงพยาบาล',color:'var(--pri)'});
+const salesDash=()=>finDash(Sales,{type:'sales',lock:'ข้อมูล Dashboard งานขาย',title:'📈 Dashboard สรุปงานขายและใบเสนอราคา',desc:'วิเคราะห์ยอดขาย ต้นทุน กำไร และสัดส่วนใบเสนอราคาแยกตามโรงพยาบาล',l1:'ยอดขายรวมทั้งหมด (Pre-VAT)',l2:'ต้นทุนงานขายรวม',l3:'กำไรงานขายสุทธิ',l4:'รายการงานขายทั้งหมด',unit:'รายการ',hosp:'โรงพยาบาลในระบบงานขาย',pieT:'สัดส่วนยอดขายแยกตามโรงพยาบาล',barT:'ยอดขายตามโรงพยาบาล',color:'var(--in)'});
 
 function opsDash(){
   if(!head)return lock('ข้อมูลตารางสรุปยอดดำเนินการ');
@@ -453,8 +470,14 @@ function opsDash(){
 
     totalVal += sVal; totalPr += sPr; totalCost += sCost; totalPo += sPo; totalProfit += sProfit;
 
+    const targetView = secIdx === 0 ? 'ct' : 'sl';
+    const targetTitle = sec.title;
+
     return `<div style="margin-bottom:24px">
-      <div style="background:linear-gradient(135deg,var(--dk),var(--pri));color:#fff;padding:12px 18px;font-weight:700;border-radius:16px 16px 0 0;font-size:14.5px;letter-spacing:.3px;display:flex;align-items:center;gap:8px">📁 ${esc(sec.title)}</div>
+      <div onclick="openSectionPopup('${secIdx === 0 ? 'contract' : 'sales'}')" style="background:linear-gradient(135deg,var(--dk),var(--pri));color:#fff;padding:12px 18px;font-weight:700;border-radius:16px 16px 0 0;font-size:14.5px;letter-spacing:.3px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" title="คลิกเพื่อจัดการ${targetTitle}">
+        <span>📁 ${esc(sec.title)}</span>
+        <span style="font-size:12px;background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:99px">🔍 ไปหน้า${targetTitle} ›</span>
+      </div>
       <div class="tcard" style="border-top-left-radius:0;border-top-right-radius:0">
         <table>
           <thead>
@@ -494,7 +517,6 @@ function opsDash(){
     </div>`;
   }).join('');
 
-  // คำนวณตามสูตรใหม่
   const contractVal = Contracts.reduce((s, c) => s + num(c.val), 0);
   const salesVal = Sales.reduce((s, x) => s + num(x.val), 0);
   const calcVal = contractVal + salesVal;
