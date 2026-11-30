@@ -613,16 +613,16 @@ function openEditExcelSections(){
   </div>
   <div class="tools" style="justify-content:flex-end;margin-top:10px">
     <button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button>
-    <button type="button" class="btn d" onclick="saveExcelSections()">บันทึกข้อมูลตาราง</button>
+    <button class="btn d">บันทึกข้อมูลตาราง</button>
   </div>`;
   document.getElementById('mod').classList.add('on');
-}
-
-async function saveExcelSections(){
-  await w(async()=>{
-    await db.doc('settings/excel_sections').set({sections:ExcelSections});
-    toast('✅ บันทึกข้อมูลตารางสรุปยอดแล้ว');playBeep('success');document.getElementById('mod').classList.remove('on');render();
-  });
+  $('#f').onsubmit=async e=>{
+    e.preventDefault();
+    await w(async()=>{
+      await db.doc('settings/excel_sections').set({sections:ExcelSections});
+      toast('✅ บันทึกข้อมูลตารางสรุปยอดแล้ว');playBeep('success');document.getElementById('mod').classList.remove('on');render();
+    });
+  };
 }
 
 /* ---------- สัญญาโครงการ ---------- */
