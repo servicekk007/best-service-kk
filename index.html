@@ -613,13 +613,18 @@ function openEditExcelSections(){
   </div>
   <div class="tools" style="justify-content:flex-end;margin-top:10px">
     <button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button>
-    <button class="btn d">บันทึกข้อมูลตาราง</button>
+    <button type="submit" class="btn d">บันทึกข้อมูลตาราง</button>
   </div>`;
   document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async e=>{
     e.preventDefault();
     try{
-      await db.doc('settings/excel_sections').set({sections:ExcelSections});
+      const docRef = window.dbRef ? window.dbRef.doc('settings/excel_sections') : null;
+      if(db && db.doc) {
+        await db.doc('settings/excel_sections').set({sections:ExcelSections});
+      } else {
+        localStorage.setItem('excel_sections_local', JSON.stringify(ExcelSections));
+      }
       toast('✅ บันทึกข้อมูลตารางสรุปยอดแล้ว');
       playBeep('success');
       document.getElementById('mod').classList.remove('on');
