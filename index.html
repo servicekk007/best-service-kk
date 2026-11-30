@@ -306,8 +306,8 @@ function render(){
   $('#ttl').textContent=VIEWS[view][0];
   $('#sub').textContent=head?'👑 โหมดหัวหน้างาน: มีสิทธิ์เพิ่ม แก้ไข และลบข้อมูลทั้งหมดในระบบ':'👤 โหมดพนักงาน: จัดการหน้า PM Maintenance ได้เต็มที่ / หน้าอื่นดูและอัปเดต % งานได้';
   
-  const canNew=(view==='pm')||(head&&(view==='tb'||view==='em'));
-  $('#nt').classList.toggle('hide',!canNew||view==='ct'||view==='sl');
+  const canNew=(view==='pm')||(head&&(view==='tb'||view==='em'||view==='ct'||view==='sl'));
+  $('#nt').classList.toggle('hide',!canNew);
 
   if(view==='ov'){
     if(!head&&(subView==='ov3'||subView==='ov4'||subView==='ov5'))subView='ov1';
@@ -1239,11 +1239,9 @@ function watchAll(){
   unsubs.push(db.collection('tasks').onSnapshot(x=>{T=x.docs.map(normT);render()},err));
   unsubs.push(db.collection('pm_tasks').onSnapshot(x=>{PM=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
   unsubs.push(db.collection('employees').onSnapshot(x=>{E=x.docs.map(k=>({id:k.id,name:'',role:'',...k.data()}));render()},err));
+  unsubs.push(db.collection('contracts').onSnapshot(x=>{Contracts=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
+  unsubs.push(db.collection('sales').onSnapshot(x=>{Sales=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
   unsubs.push(db.doc('settings/excel_sections').onSnapshot(x=>{if(x.exists()){const d=x.data();if(d.sections)ExcelSections=d.sections;if(d.salesSummary)SalesSummary=d.salesSummary;}render()},err));
-  if(head){
-    unsubs.push(db.collection('contracts').onSnapshot(x=>{Contracts=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
-    unsubs.push(db.collection('sales').onSnapshot(x=>{Sales=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
-  }else{Contracts=[];Sales=[]}
 }
 window.setUser=isMgr=>{
   head=isMgr===true;
