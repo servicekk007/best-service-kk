@@ -413,7 +413,7 @@ function finDash(arr,o){
   if(!head)return lock(o.lock);
   const items=groupByLoc(arr),tv=arr.reduce((s,x)=>s+num(x.val),0),tc=arr.reduce((s,x)=>s+num(x.cost),0),tp=arr.reduce((s,x)=>s+profitOf(x),0);
   const c=(n,v,col)=>`<div class="card st"><small>${n}</small><div class="num m" style="color:${col}">${money(v)}<span>บาท</span></div></div>`;
-  return `<div class="card hd"><div><b style="font-size:18px">${o.title}</b><p>${o.desc}</p></div><button class="btn" onclick="openSectionPopup('${o.type}')" style="background:var(--pri-light);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 30%,transparent)">📂 ไปหน้าจัดการ${o.type==='contract'?'สัญญาโครงการ':'งานขาย'}</button></div>
+  return `<div class="card hd"><div><b style="font-size:18px">${o.title}</b><p>${o.desc}</p></div><button class="btn" onclick="openSectionPopup('${o.type}')" style="background:var(--pri-light);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 30%,transparent)">📂 ไปที่หน้าจัดการ${o.type==='contract'?'สัญญาโครงการ':'งานขาย'}</button></div>
   <div class="grid g4" style="margin-top:16px">${c(o.l1,tv,'var(--tx)')}${c(o.l2,tc,'var(--yw)')}${c(o.l3,tp,'var(--gn)')}<div class="card st"><small>${o.l4}</small><div class="num m" style="color:var(--bl)">${arr.length}<span>${o.unit}</span></div></div></div>
   <div class="card st" style="margin-top:16px;background:var(--soft);padding:16px"><div style="font-size:14px;font-weight:700;color:var(--pri);margin-bottom:4px">🏥 ${o.hosp}</div><div style="font-size:28px;font-weight:800">${items.length} <span style="font-size:14px;color:var(--mu);font-weight:400">แห่ง</span></div></div>
   <div class="grid g2" style="margin-top:16px">
@@ -475,7 +475,7 @@ function opsDash(){
     return `<div style="margin-bottom:24px">
       <div onclick="openSectionPopup('${targetType}')" style="background:linear-gradient(135deg,var(--dk),var(--pri));color:#fff;padding:12px 18px;font-weight:700;border-radius:16px 16px 0 0;font-size:14.5px;letter-spacing:.3px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" title="คลิกเพื่อจัดการ${targetTitle}">
         <span>📁 ${esc(sec.title)}</span>
-        <span style="font-size:12px;background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:99px">📂 ไปหน้าจัดการ${targetTitle} ›</span>
+        <span style="font-size:12px;background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:99px">📂 ไปที่หน้าจัดการ${targetTitle} ›</span>
       </div>
       <div class="tcard" style="border-top-left-radius:0;border-top-right-radius:0">
         <table>
@@ -619,12 +619,7 @@ function openEditExcelSections(){
   $('#f').onsubmit=async e=>{
     e.preventDefault();
     try{
-      const docRef = window.dbRef ? window.dbRef.doc('settings/excel_sections') : null;
-      if(db && db.doc) {
-        await db.doc('settings/excel_sections').set({sections:ExcelSections});
-      } else {
-        localStorage.setItem('excel_sections_local', JSON.stringify(ExcelSections));
-      }
+      await db.doc('settings/excel_sections').set({sections:ExcelSections});
       toast('✅ บันทึกข้อมูลตารางสรุปยอดแล้ว');
       playBeep('success');
       document.getElementById('mod').classList.remove('on');
@@ -1340,8 +1335,15 @@ if(FB.apiKey.startsWith("YOUR_")||FB.apiKey.includes("*")){
     };
     window.logout=()=>signOut(au).then(()=>window.setUser(false));
     window.initDb({
-      collection:n=>({onSnapshot:(ok,er)=>onSnapshot(collection(fs,n),s=>ok({docs:s.docs}),er)}),
-      doc:p=>({set:d=>setDoc(doc(fs,p),d),update:d=>updateDoc(doc(fs,p),d),delete:()=>deleteDoc(doc(fs,p))})
+      collection:n=>({
+        onSnapshot:(ok,er)=>onSnapshot(collection(fs,n),s=>ok({docs:s.docs}),er)
+      }),
+      doc:p=>({
+        set:d=>setDoc(doc(fs,p),d),
+        update:d=>updateDoc(doc(fs,p),d),
+        delete:()=>deleteDoc(doc(fs,p)),
+        onSnapshot:(ok,er)=>onSnapshot(doc(fs,p),ok,er)
+      })
     });
   }catch(err){console.error('Firebase init error:',err)}
 }
