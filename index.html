@@ -202,7 +202,7 @@ td.empty{color:var(--mu);padding:28px}
   <div class="tools"><button class="btn" id="dm">🌙 โหมด</button><button class="btn g" id="ex">⬇ ส่งออก CSV</button><button class="btn d" id="nt">＋ คีย์งานใหม่</button></div></div>
  <div id="v"></div>
 </main>
-<div class="mod" id="lm"><form id="lf"><h3 style="margin:0">เข้าสู่ระบบหัวหน้างาน</h3><label>อีเมล<input type="email" name="em" required autocomplete="username"></label><label>รหัสผ่าน<input type="password" name="pw" required autocomplete="current-password"></label><div id="le" style="color:var(--rd);font-size:12.5px"></div><div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="lm.classList.remove('on')">ยกเลิก</button><button class="btn d">เข้าสู่ระบบ</button></div></form></div>
+<div class="mod" id="lm"><form id="lf"><h3 style="margin:0">เข้าสู่ระบบหัวหน้างาน</h3><label>อีเมล<input type="email" name="em" required autocomplete="username"></label><label>รหัสผ่าน<input type="password" name="pw" required autocomplete="current-password"></label><div id="le" style="color:var(--rd);font-size:12.5px"></div><div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('lm').classList.remove('on')">ยกเลิก</button><button class="btn d">เข้าสู่ระบบ</button></div></form></div>
 <div class="mod" id="pm"><div class="pbox" id="pb"></div></div>
 <div id="toast"></div>
 <div class="mod" id="mod"><form id="f"></form></div>
@@ -234,6 +234,11 @@ let ExcelSections=[
     ]
   }
 ];
+
+let SalesSummary={
+  all: {val:10645669.45, ccs:3806683.47, pr:6838985.98, po:6838985.98},
+  billed: {val:8404485.19, ccs:2359999.21, po:6044485.98}
+};
 
 let view='ov',subView='ov1',head=false,cm=new Date(),flt={q:'',e:'',s:'',p:''},pmMonth='',pmFlt={q:''},salesYear='',salesFlt={q:'',s:''},contractFlt={q:'',s:''},db=null,edit=null,editPM=null,editC=null,editS=null,myId='';
 let loaded={t:false,pm:false,e:false};
@@ -494,8 +499,50 @@ function opsDash(){
     </div>`;
   }).join('');
 
+  const s = SalesSummary;
+  const pAll = s.all.val>0 ? (s.all.po / s.all.val * 100).toFixed(2) : '0.00';
+  const remAll = (100 - pAll).toFixed(2);
+  const pBilled = s.billed.val>0 ? (s.billed.po / s.billed.val * 100).toFixed(2) : '0.00';
+  const remBilled = (100 - pBilled).toFixed(2);
+
+  const summaryTablesHtml = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px" class="summary-grid">
+    <div>
+      <div style="background:var(--pri);color:#fff;padding:12px 16px;font-weight:700;border-radius:16px 16px 0 0;font-size:14px">📦 ยอดงานขาย ทั้งหมด</div>
+      <div class="tcard" style="border-top-left-radius:0;border-top-right-radius:0">
+        <table>
+          <thead><tr><th style="text-align:left">รายการสรุป</th><th style="text-align:right">มูลค่า (บาท)</th></tr></thead>
+          <tbody>
+            <tr><td class="l"><b>มูลค่างาน (ก่อน VAT)</b></td><td style="text-align:right"><b>${money(s.all.val)}</b></td></tr>
+            <tr><td class="l">ยอดประเมิน CCS</td><td style="text-align:right">${money(s.all.ccs)}</td></tr>
+            <tr><td class="l" style="color:var(--yw)">มูลค่า ยอด PR (รวม VAT)</td><td style="text-align:right;color:var(--yw)">${money(s.all.pr)}</td></tr>
+            <tr><td class="l" style="color:var(--yw)">มูลค่า ยอด PO (รวม VAT)</td><td style="text-align:right;color:var(--yw)">${money(s.all.po)}</td></tr>
+            <tr><td class="l">คงเหลือ ยอดมูลค่างาน (ก่อน VAT)</td><td style="text-align:right">${money(s.all.val - s.all.ccs)}</td></tr>
+            <tr><td class="l">คิดเป็นเปอร์เซ็นต์ค่าใช้จ่ายของ PO (%)</td><td style="text-align:right;color:var(--bl)"><b>${pAll}%</b></td></tr>
+            <tr><td class="l" style="color:var(--rd)">คิดเป็นเปอร์เซ็นต์คงเหลือ (%)</td><td style="text-align:right;color:var(--rd);font-weight:700">${remAll}%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div style="background:var(--gn);color:#fff;padding:12px 16px;font-weight:700;border-radius:16px 16px 0 0;font-size:14px">💼 ยอดงานขาย วางบิลแล้ว</div>
+      <div class="tcard" style="border-top-left-radius:0;border-top-right-radius:0">
+        <table>
+          <thead><tr><th style="text-align:left">รายการสรุป</th><th style="text-align:right">มูลค่า (บาท)</th></tr></thead>
+          <tbody>
+            <tr><td class="l"><b>มูลค่างาน (ก่อน VAT) เรียกเก็บแล้ว</b></td><td style="text-align:right"><b>${money(s.billed.val)}</b></td></tr>
+            <tr><td class="l">ยอดประเมิน CCS</td><td style="text-align:right">${money(s.billed.ccs)}</td></tr>
+            <tr><td class="l" style="color:var(--yw)">มูลค่า ยอด PO (รวม VAT)</td><td style="text-align:right;color:var(--yw)">${money(s.billed.po)}</td></tr>
+            <tr><td class="l">คงเหลือ ยอดมูลค่างาน (ก่อน VAT)</td><td style="text-align:right">${money(s.billed.val - s.billed.ccs)}</td></tr>
+            <tr><td class="l">คิดเป็นเปอร์เซ็นต์ค่าใช้จ่ายของ PO (%)</td><td style="text-align:right;color:var(--bl)"><b>${pBilled}%</b></td></tr>
+            <tr><td class="l" style="color:var(--rd)">คิดเป็นเปอร์เซ็นต์คงเหลือ (%)</td><td style="text-align:right;color:var(--rd);font-weight:700">${remBilled}%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
   return `<div class="card hd">
-    <div><b style="font-size:18px">📊 5. ตารางสรุปยอดดำเนินการ 2569</b><p>ข้อมูลจำแนกตามหมวดงานสัญญาบริการ และงานขายอะไหล่และซ่อม</p></div>
+    <div><b style="font-size:18px">📊 5. ตารางสรุปยอดดำเนินการ 2569</b><p>ข้อมูลจำแนกตามหมวดงานสัญญาบริการ, งานขายอะไหล่ และตารางสรุปภาพรวม</p></div>
     <button class="btn d" onclick="openEditExcelSections()">⚙️ แก้ไขข้อมูลตารางสรุป</button>
   </div>
   <div class="card" style="margin-top:16px;padding:20px">
@@ -508,13 +555,15 @@ function opsDash(){
         <div>กำไรรวม: <b style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:8px">${money(totalProfit)} บาท</b></div>
       </div>
     </div>
+    ${summaryTablesHtml}
   </div>`;
 }
 
 function openEditExcelSections(){
   if(!head)return;
+  const s = SalesSummary;
   $('#f').innerHTML=`<h3 style="margin:0">⚙️ แก้ไขข้อมูลตารางสรุปยอดดำเนินการ</h3>
-  <p style="color:var(--mu);font-size:12.5px;margin:0">ปรับแต่งหมวดงาน ยอดขาย จำนวนชุดและยอดรวมของ PR, ต้นทุน, จำนวนชุดและยอดรวมของ PO และหมายเหตุ</p>
+  <p style="color:var(--mu);font-size:12.5px;margin:0">ปรับแต่งหมวดงานตารางด้านบน และตัวเลขสรุปภาพรวมด้านล่าง</p>
   <div id="excel-form-sections" style="display:grid;gap:16px;max-height:60vh;overflow-y:auto;padding-right:4px">
     ${ExcelSections.map((sec,sIdx)=>`<div style="border:1px solid var(--bd);padding:14px;border-radius:14px;background:var(--soft)">
       <b style="color:var(--pri);font-size:14px;display:block;margin-bottom:10px">📌 หมวด: ${sec.title}</b>
@@ -537,6 +586,27 @@ function openEditExcelSections(){
         </div>`).join('')}
       </div>
     </div>`).join('')}
+
+    <div style="border:1px solid var(--bd);padding:14px;border-radius:14px;background:var(--soft)">
+      <b style="color:var(--pri);font-size:14px;display:block;margin-bottom:10px">📊 แก้ไขตารางสรุปภาพรวม (Summary Cards)</b>
+      <div style="display:grid;gap:12px">
+        <b style="font-size:13px;color:var(--pri)">📦 ยอดงานขายทั้งหมด</b>
+        <div class="two">
+          <label>มูลค่างาน (ก่อน VAT)<input type="number" step="any" id="sum_all_val" value="${s.all.val}"></label>
+          <label>ยอดประเมิน CCS<input type="number" step="any" id="sum_all_ccs" value="${s.all.ccs}"></label>
+        </div>
+        <div class="two">
+          <label>ยอด PR (รวม VAT)<input type="number" step="any" id="sum_all_pr" value="${s.all.pr}"></label>
+          <label>ยอด PO (รวม VAT)<input type="number" step="any" id="sum_all_po" value="${s.all.po}"></label>
+        </div>
+        <b style="font-size:13px;color:var(--gn);margin-top:6px">💼 ยอดงานขาย วางบิลแล้ว</b>
+        <div class="two">
+          <label>มูลค่างานเรียกเก็บแล้ว<input type="number" step="any" id="sum_billed_val" value="${s.billed.val}"></label>
+          <label>ยอดประเมิน CCS<input type="number" step="any" id="sum_billed_ccs" value="${s.billed.ccs}"></label>
+        </div>
+        <label>ยอด PO (รวม VAT)<input type="number" step="any" id="sum_billed_po" value="${s.billed.po}"></label>
+      </div>
+    </div>
   </div>
   <div class="tools" style="justify-content:flex-end;margin-top:10px">
     <button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button>
@@ -546,8 +616,12 @@ function openEditExcelSections(){
 }
 
 async function saveExcelSections(){
+  SalesSummary={
+    all: {val:num($('#sum_all_val').value), ccs:num($('#sum_all_ccs').value), pr:num($('#sum_all_pr').value), po:num($('#sum_all_po').value)},
+    billed: {val:num($('#sum_billed_val').value), ccs:num($('#sum_billed_ccs').value), po:num($('#sum_billed_po').value)}
+  };
   await w(async()=>{
-    await db.doc('settings/excel_sections').set({sections:ExcelSections});
+    await db.doc('settings/excel_sections').set({sections:ExcelSections, salesSummary:SalesSummary});
     toast('✅ บันทึกข้อมูลตารางสรุปยอดแล้ว');playBeep('success');document.getElementById('mod').classList.remove('on');render();
   });
 }
@@ -597,8 +671,8 @@ function openC(id){
   <div class="two"><label>Deadline (กำหนดส่งมอบ) <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small><input type="date" name="deadline" value="${esc(c.deadline||'')}"></label><label>การชำระเงิน<input name="pay" value="${esc(c.pay)}"></label></div>
   <div class="two"><label>มูลค่างาน (Pre-VAT)<input type="number" step="any" min="0" name="val" value="${nv(c.val)}"></label><label>ต้นทุนทั้งหมด<input type="number" step="any" min="0" name="cost" value="${nv(c.cost)}"></label></div>
   <label>สถานะสัญญา<select name="status"><option value="เซ็นสัญญาแล้ว" ${c.status==='เซ็นสัญญาแล้ว'?'selected':''}>เซ็นสัญญาแล้ว</option><option value="รอดำเนินการ" ${c.status==='รอดำเนินการ'?'selected':''}>รอดำเนินการ</option></select></label>
-  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="closeMod()">ยกเลิก</button><button class="btn d">บันทึกสัญญา</button></div>`;
-  mod.classList.add('on');
+  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button><button class="btn d">บันทึกสัญญา</button></div>`;
+  document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async e=>{
     e.preventDefault();
     const fd=new FormData(e.target),val=num(fd.get('val')),cost=num(fd.get('cost'));
@@ -607,7 +681,7 @@ function openC(id){
     await w(async()=>{
       if(editC){await db.doc('contracts/'+editC.id).update(data);toast('✅ บันทึกการแก้ไขสัญญาแล้ว')}
       else{await db.doc('contracts/'+uid()).set(data);toast('✅ เพิ่มสัญญาโครงการใหม่แล้ว')}
-      playBeep('success');closeMod();
+      playBeep('success');document.getElementById('mod').classList.remove('on');
     });
   };
 }
@@ -715,8 +789,8 @@ function openS(id){
   <div class="two"><label>มูลค่าสัญญา (Pre-VAT)<input type="number" step="any" min="0" name="val" value="${nv(s.val)}"></label><label>ต้นทุนทั้งหมด<input type="number" step="any" min="0" name="cost" value="${nv(s.cost)}"></label></div>
   <label>สถานะใบเสนอราคา<select name="status">${opts.map(o=>`<option value="${o}" ${s.status===o?'selected':''}>${o}</option>`).join('')}</select></label>
   <label>หมายเหตุ <small style="color:var(--mu);font-weight:400">(ถ้ามี)</small><input name="note" value="${esc(s.note||'')}"></label>
-  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="closeMod()">ยกเลิก</button><button class="btn d">บันทึกงานขาย</button></div>`;
-  mod.classList.add('on');
+  <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button><button class="btn d">บันทึกงานขาย</button></div>`;
+  document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async e=>{
     e.preventDefault();
     const fd=new FormData(e.target),val=num(fd.get('val')),cost=num(fd.get('cost'));
@@ -725,7 +799,7 @@ function openS(id){
     await w(async()=>{
       if(editS){await db.doc('sales/'+editS.id).update(data);toast('✅ บันทึกการแก้ไขงานขายแล้ว')}
       else{await db.doc('sales/'+uid()).set(data);toast('✅ เพิ่มรายการงานขายใหม่แล้ว')}
-      playBeep('success');closeMod();
+      playBeep('success');document.getElementById('mod').classList.remove('on');
     });
   };
 }
@@ -1165,7 +1239,7 @@ function watchAll(){
   unsubs.push(db.collection('tasks').onSnapshot(x=>{T=x.docs.map(normT);render()},err));
   unsubs.push(db.collection('pm_tasks').onSnapshot(x=>{PM=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
   unsubs.push(db.collection('employees').onSnapshot(x=>{E=x.docs.map(k=>({id:k.id,name:'',role:'',...k.data()}));render()},err));
-  unsubs.push(db.doc('settings/excel_sections').onSnapshot(x=>{if(x.exists()&&x.data().sections)ExcelSections=x.data().sections;render()},err));
+  unsubs.push(db.doc('settings/excel_sections').onSnapshot(x=>{if(x.exists()){const d=x.data();if(d.sections)ExcelSections=d.sections;if(d.salesSummary)SalesSummary=d.salesSummary;}render()},err));
   if(head){
     unsubs.push(db.collection('contracts').onSnapshot(x=>{Contracts=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
     unsubs.push(db.collection('sales').onSnapshot(x=>{Sales=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
