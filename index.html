@@ -584,28 +584,38 @@ function opsDash(){
   </div>`;
 }
 
+try {
+  const _savedExcel = localStorage.getItem('BEST_KK_EXCEL_SECTIONS');
+  if (_savedExcel) {
+    const _parsedExcel = JSON.parse(_savedExcel);
+    if (Array.isArray(_parsedExcel) && _parsedExcel.length) ExcelSections = _parsedExcel;
+  }
+} catch (_) {}
+
 function openEditExcelSections(){
   if(!head)return;
+  const draftSections = JSON.parse(JSON.stringify(ExcelSections));
+  window._draftExcelSections = draftSections;
   $('#f').innerHTML=`<h3 style="margin:0">⚙️ แก้ไขข้อมูลตารางสรุปยอดดำเนินการ</h3>
-  <p style="color:var(--mu);font-size:12.5px;margin:0">ปรับแต่งหมวดงานตารางด้านบน</p>
+  <p style="color:var(--mu);font-size:12.5px;margin:0">ปรับแต่งหมวดงานตารางด้านบน แล้วกดปุ่มบันทึกข้อมูลตาราง</p>
   <div id="excel-form-sections" style="display:grid;gap:16px;max-height:60vh;overflow-y:auto;padding-right:4px">
-    ${ExcelSections.map((sec,sIdx)=>`<div style="border:1px solid var(--bd);padding:14px;border-radius:14px;background:var(--soft)">
-      <b style="color:var(--pri);font-size:14px;display:block;margin-bottom:10px">📌 หมวด: ${sec.title}</b>
+    ${draftSections.map((sec,sIdx)=>`<div style="border:1px solid var(--bd);padding:14px;border-radius:14px;background:var(--soft)">
+      <b style="color:var(--pri);font-size:14px;display:block;margin-bottom:10px">📌 หมวด: ${esc(sec.title)}</b>
       <div style="display:grid;gap:10px">
         ${sec.items.map((it,iIdx)=>`<div style="border:1px dashed var(--bd);padding:10px;border-radius:10px;background:var(--card);display:grid;gap:8px">
           <div class="two">
-            <label>ชื่องาน<input value="${esc(it.name)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].name=this.value"></label>
-            <label>ยอดขาย (บาท)<input type="number" step="any" value="${it.val}" oninput="ExcelSections[${sIdx}].items[${iIdx}].val=num(this.value)"></label>
+            <label>ชื่องาน<input name="name_${sIdx}_${iIdx}" value="${esc(it.name)}"></label>
+            <label>ยอดขาย (บาท)<input type="number" step="any" name="val_${sIdx}_${iIdx}" value="${it.val!==''&&it.val!=null?it.val:''}"></label>
           </div>
           <div style="display:grid;grid-template-columns:1fr 2fr 1fr 2fr;gap:8px">
-            <label>PR / ชุด<input value="${esc(it.prQty)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].prQty=this.value"></label>
-            <label>ยอดรวม PR<input type="number" step="any" value="${it.prTotal}" oninput="ExcelSections[${sIdx}].items[${iIdx}].prTotal=num(this.value)"></label>
-            <label>PO / ชุด<input value="${esc(it.poQty)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].poQty=this.value"></label>
-            <label>ยอดรวม PO<input type="number" step="any" value="${it.poTotal}" oninput="ExcelSections[${sIdx}].items[${iIdx}].poTotal=num(this.value)"></label>
+            <label>PR / ชุด<input name="prQty_${sIdx}_${iIdx}" value="${esc(it.prQty||'')}"></label>
+            <label>ยอดรวม PR<input type="number" step="any" name="prTotal_${sIdx}_${iIdx}" value="${it.prTotal!==''&&it.prTotal!=null?it.prTotal:''}"></label>
+            <label>PO / ชุด<input name="poQty_${sIdx}_${iIdx}" value="${esc(it.poQty||'')}"></label>
+            <label>ยอดรวม PO<input type="number" step="any" name="poTotal_${sIdx}_${iIdx}" value="${it.poTotal!==''&&it.poTotal!=null?it.poTotal:''}"></label>
           </div>
           <div class="two">
-            <label>ต้นทุน (บาท)<input type="number" step="any" value="${it.cost}" oninput="ExcelSections[${sIdx}].items[${iIdx}].cost=num(this.value)"></label>
-            <label>หมายเหตุ<input value="${esc(it.note)}" oninput="ExcelSections[${sIdx}].items[${iIdx}].note=this.value"></label>
+            <label>ต้นทุน (บาท)<input type="number" step="any" name="cost_${sIdx}_${iIdx}" value="${it.cost!==''&&it.cost!=null?it.cost:''}"></label>
+            <label>หมายเหตุ<input name="note_${sIdx}_${iIdx}" value="${esc(it.note||'')}"></label>
           </div>
         </div>`).join('')}
       </div>
@@ -618,17 +628,43 @@ function openEditExcelSections(){
   document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async e=>{
     e.preventDefault();
-    try{
-      await db.doc('settings/excel_sections').set({sections:ExcelSections});
-      toast('✅ บันทึกข้อมูลตารางสรุปยอดแล้ว');
-      playBeep('success');
-      document.getElementById('mod').classList.remove('on');
-      render();
-    }catch(err){
-      console.error(err);
-      alert('บันทึกไม่สำเร็จ: ตรวจสอบการเข้าสู่ระบบและสิทธิ์การใช้งาน');
-      playBeep('error');
+    const fd = new FormData(e.target);
+    const updated = draftSections.map((sec, sIdx) => ({
+      ...sec,
+      items: sec.items.map((it, iIdx) => {
+        const prRaw = String(fd.get(`prTotal_${sIdx}_${iIdx}`) ?? '').trim();
+        const poRaw = String(fd.get(`poTotal_${sIdx}_${iIdx}`) ?? '').trim();
+        return {
+          ...it,
+          name: String(fd.get(`name_${sIdx}_${iIdx}`) ?? it.name).trim(),
+          val: num(fd.get(`val_${sIdx}_${iIdx}`)),
+          prQty: String(fd.get(`prQty_${sIdx}_${iIdx}`) ?? '').trim(),
+          prTotal: prRaw === '' ? '' : num(prRaw),
+          poQty: String(fd.get(`poQty_${sIdx}_${iIdx}`) ?? '').trim(),
+          poTotal: poRaw === '' ? '' : num(poRaw),
+          cost: num(fd.get(`cost_${sIdx}_${iIdx}`)),
+          note: String(fd.get(`note_${sIdx}_${iIdx}`) ?? '').trim()
+        };
+      })
+    }));
+
+    ExcelSections = updated;
+    try { localStorage.setItem('BEST_KK_EXCEL_SECTIONS', JSON.stringify(ExcelSections)); } catch (_) {}
+
+    let savedCloud = false;
+    if (db) {
+      try {
+        await db.doc('settings/excel_sections').set({sections: ExcelSections}, {merge: true});
+        savedCloud = true;
+      } catch (err) {
+        console.warn('Firestore write blocked or failed, kept in localStorage:', err);
+      }
     }
+
+    toast(savedCloud ? '✅ บันทึกข้อมูลตารางสรุปยอดเรียบร้อยแล้ว' : '✅ บันทึกข้อมูลตารางลงเครื่องเรียบร้อยแล้ว');
+    playBeep('success');
+    document.getElementById('mod').classList.remove('on');
+    render();
   };
 }
 
@@ -1247,7 +1283,7 @@ function watchAll(){
   unsubs.push(db.collection('employees').onSnapshot(x=>{E=x.docs.map(k=>({id:k.id,name:'',role:'',...k.data()}));render()},err));
   unsubs.push(db.collection('contracts').onSnapshot(x=>{Contracts=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
   unsubs.push(db.collection('sales').onSnapshot(x=>{Sales=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
-  unsubs.push(db.doc('settings/excel_sections').onSnapshot(x=>{if(x.exists()&&x.data().sections)ExcelSections=x.data().sections;render()},err));
+  unsubs.push(db.doc('settings/excel_sections').onSnapshot(x=>{if(x.exists()&&x.data().sections){ExcelSections=x.data().sections;try{localStorage.setItem('BEST_KK_EXCEL_SECTIONS',JSON.stringify(ExcelSections))}catch(_){}}render()},err));
 }
 window.setUser=isMgr=>{
   head=isMgr===true;
@@ -1339,7 +1375,7 @@ if(FB.apiKey.startsWith("YOUR_")||FB.apiKey.includes("*")){
         onSnapshot:(ok,er)=>onSnapshot(collection(fs,n),s=>ok({docs:s.docs}),er)
       }),
       doc:p=>({
-        set:d=>setDoc(doc(fs,p),d),
+        set:(d,o)=>o?setDoc(doc(fs,p),d,o):setDoc(doc(fs,p),d),
         update:d=>updateDoc(doc(fs,p),d),
         delete:()=>deleteDoc(doc(fs,p)),
         onSnapshot:(ok,er)=>onSnapshot(doc(fs,p),ok,er)
