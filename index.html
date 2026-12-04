@@ -261,10 +261,11 @@ function playBeep(type='success'){
 const status=t=>t.progress>=100?'เสร็จสิ้น':t.progress>0?'กำลังดำเนินการ':'รอเริ่ม';
 const left=t=>{
   if(t.progress>=100)return{x:'เสร็จสิ้นแล้ว',c:'s-done'};
+  if(!t.deadline)return{x:'ไม่ระบุ',c:'s-wait'};
   const n=dd(t.deadline,TODAY);
   return n<0?{x:'เลยกำหนด '+(-n)+' วัน',c:'s-late'}:{x:'เหลือ '+n+' วัน',c:n<=3?'p2':'s-wait'};
 };
-const near=t=>t.progress<100&&dd(t.deadline,TODAY)<=3;
+const near=t=>t.progress<100&&Boolean(t.deadline)&&dd(t.deadline,TODAY)<=3;
 const nm=id=>(E.find(e=>e.id===id)||{name:'(ไม่พบ)'}).name;
 const sc=s=>s==='เสร็จสิ้น'?'s-done':s==='รอเริ่ม'?'s-wait':'s-run';
 const avg=a=>a.length?Math.round(a.reduce((s,t)=>s+t.progress,0)/a.length):0;
@@ -364,7 +365,7 @@ function overviewMain(){
   <div class="card" style="margin-top:16px"><b style="display:block;margin-bottom:12px">⚡ กิจกรรมและงานอัปเดตล่าสุดในระบบ</b>
     <div class="grid g2" style="gap:10px">
       ${recent.map(t=>`<div class="row" style="margin-top:0;cursor:pointer;background:var(--soft);padding:12px" onclick="showT('${esc(t.id)}')">
-        <div style="overflow:hidden;min-width:0"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</b><small style="color:var(--mu);font-size:11px">📅 Deadline: ${esc(t.deadline)}</small></div>
+        <div style="overflow:hidden;min-width:0"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</b><small style="color:var(--mu);font-size:11px">📅 Deadline: ${esc(t.deadline||'ไม่ระบุ')}</small></div>
         <span class="pill ${t.progress>=100?'s-done':'s-run'}" style="flex-shrink:0">${t.progress}%</span></div>`).join('')||'<p style="color:var(--mu);font-size:13px">ยังไม่มีกิจกรรมในระบบ</p>'}
     </div></div>
   ${salesBlock}
@@ -380,7 +381,7 @@ function dash(){
     <div style="display:flex;justify-content:space-between;margin:12px 0 6px;font-weight:600;font-size:12.5px"><span>ความสำเร็จรวม</span><span>${d} / ${m.length} งานเสร็จสิ้น</span></div><div class="bar" style="height:6px"><i style="width:${a}%"></i></div>
     <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:10px;gap:8px"><div class="pc" style="padding:8px"><small>ทั้งหมด</small><b style="font-size:18px">${m.length}</b></div><div class="pc ok" style="padding:8px"><small>เสร็จแล้ว</small><b style="font-size:18px">${d}</b></div><div class="pc wn" style="padding:8px"><small>กำลังทำ</small><b style="font-size:18px">${m.length-d}</b></div></div>
     <p style="font-size:11.5px;color:var(--mu);margin:10px 0 0">งานในความรับผิดชอบ:</p>
-    ${m.map(t=>`<div class="row" style="padding:8px 12px;margin-top:4px;font-size:12.5px;cursor:pointer" onclick="showT('${esc(t.id)}')"><span>${esc(t.title)}<br><small style="color:var(--mu);font-size:11px">Deadline: ${esc(t.deadline)}</small></span><span class="pill ${sc(status(t))}" style="padding:2px 8px;font-size:11px">${status(t)} (${t.progress}%)</span></div>`).join('')||'<div class="row" style="color:var(--mu)">ยังไม่มีงาน</div>'}
+    ${m.map(t=>`<div class="row" style="padding:8px 12px;margin-top:4px;font-size:12.5px;cursor:pointer" onclick="showT('${esc(t.id)}')"><span>${esc(t.title)}<br><small style="color:var(--mu);font-size:11px">Deadline: ${esc(t.deadline||'ไม่ระบุ')}</small></span><span class="pill ${sc(status(t))}" style="padding:2px 8px;font-size:11px">${status(t)} (${t.progress}%)</span></div>`).join('')||'<div class="row" style="color:var(--mu)">ยังไม่มีงาน</div>'}
   </div>`}).join('')}</div>`;
 }
 
@@ -873,7 +874,7 @@ function renderMobileCards(){
       <div class="m-card-top"><div><span style="font-size:10px;color:var(--mu)">#${i+1}</span> <b style="font-size:13px">${esc(t.title)}</b></div><span class="pill p${t.priority}">${PR[t.priority]}</span></div>
       <div class="m-card-body">
         <div>📍 ผู้รับผิดชอบ: <b>${t.assignees.map(a=>esc(nm(a))).join(', ')||'-'}</b></div>
-        <div>📅 Deadline: <b>${esc(t.deadline)}</b> (${l.x})</div>
+        <div>📅 Deadline: <b>${esc(t.deadline||'ไม่ระบุ')}</b> (${l.x})</div>
         <div>📌 สถานะ: <span class="pill ${sc(status(t))}" style="padding:1px 6px;font-size:10px">${status(t)}</span></div>
       </div>
       <div class="m-card-foot">
@@ -894,7 +895,7 @@ function rows(){
     <td class="l"><b>${esc(t.title)}</b></td>
     <td><div class="assignee-chip-container">${t.assignees.map(a=>`<span class="assignee-chip">${esc(nm(a))}</span>`).join('')}</div></td>
     <td><span class="pill p${t.priority}">${PR[t.priority]}</span></td>
-    <td style="white-space:nowrap"><b>${esc(t.deadline)}</b></td>
+    <td style="white-space:nowrap"><b>${esc(t.deadline||'ไม่ระบุ')}</b></td>
     <td><span class="pill ${sc(status(t))}">${status(t)}</span></td>
     <td><span class="pill ${l.c}">${l.x}</span></td>
     <td><div style="min-width:70px"><b>${t.progress}%</b><div class="bar" style="margin-top:3px"><i style="width:${t.progress}%"></i></div></div></td>
@@ -1105,7 +1106,7 @@ function cal(){
   for(let i=0;i<off;i++)h+='<div class="d e"></div>';
   for(let d=1;d<=n;d++){
     const s=ymd(new Date(y,m,d));
-    h+=`<div class="d ${s===TODAY?'t':''} c" onclick="showDay('${s}')"><div style="display:flex;justify-content:space-between"><span class="dn">${d}</span>${head?'<em class="pl">＋</em>':''}</div>${T.filter(t=>t.start<=s&&s<=t.end).map(t=>`<div class="ev ${t.progress>=100?'ok':''}" style="cursor:pointer" title="${esc(t.title)}" onclick="event.stopPropagation();showT('${esc(t.id)}')">${esc(t.title)}</div>`).join('')}</div>`;
+    h+=`<div class="d ${s===TODAY?'t':''} c" onclick="showDay('${s}')"><div style="display:flex;justify-content:space-between"><span class="dn">${d}</span>${head?'<em class="pl">＋</em>':''}</div>${T.filter(t=>t.start&&(t.end||t.start)&&t.start<=s&&s<=(t.end||t.start)).map(t=>`<div class="ev ${t.progress>=100?'ok':''}" style="cursor:pointer" title="${esc(t.title)}" onclick="event.stopPropagation();showT('${esc(t.id)}')">${esc(t.title)}</div>`).join('')}</div>`;
   }
   return `<div class="card hd"><div><b style="font-size:18px">📅 ${TH[m]} ${y+543}</b><p>ปฏิทินวางแผนงานรายเดือน</p></div><div class="tools"><button class="btn" onclick="cm=new Date(${y},${m-1},1);render()">‹</button><button class="btn" onclick="cm=new Date();render()">เดือนปัจจุบัน</button><button class="btn" onclick="cm=new Date(${y},${m+1},1);render()">›</button></div></div><div class="card cal" style="margin-top:16px">${h}</div>`;
 }
@@ -1148,7 +1149,7 @@ function showT(id){
   const by=t.progressBy?`<div class="row"><span>อัปเดตล่าสุดโดย</span><span>${esc(t.progressBy)}</span></div>`:'';
   $('#pb').innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px"><h3 style="margin:0 0 4px">${esc(t.title)}</h3><button class="ib" onclick="pm.classList.remove('on')">✕</button></div>
   <div><span class="pill p${t.priority}">${PR[t.priority]}</span> <span class="pill ${sc(status(t))}">${status(t)}</span> <span class="pill ${l.c}">${l.x}</span></div>
-  <div><div class="row"><span>ผู้รับผิดชอบ</span><span>${t.assignees.map(a=>esc(nm(a))).join(', ')||'-'}</span></div><div class="row"><span>ระยะเวลา</span><span>${esc(t.start)} → ${esc(t.end)}</span></div><div class="row"><span>Deadline</span><b>${esc(t.deadline)}</b></div>${by}</div>
+  <div><div class="row"><span>ผู้รับผิดชอบ</span><span>${t.assignees.map(a=>esc(nm(a))).join(', ')||'-'}</span></div><div class="row"><span>ระยะเวลา</span><span>${(t.start||t.end)?`${esc(t.start||'ไม่ระบุ')} → ${esc(t.end||'ไม่ระบุ')}`:'ไม่ระบุ'}</span></div><div class="row"><span>Deadline</span><b>${esc(t.deadline||'ไม่ระบุ')}</b></div>${by}</div>
   <div><div style="margin-bottom:6px;font-weight:600">ความคืบหน้า ${t.progress}%</div><div class="bar"><i style="width:${t.progress}%"></i></div></div>
   <div class="tools" style="justify-content:space-between">
     <button class="btn g" onclick="openProgress('${esc(t.id)}')">📊 อัปเดตความคืบหน้า</button>
@@ -1177,7 +1178,7 @@ function openProgress(id){
 }
 
 function showDay(s){
-  const d=new Date(s+'T00:00'),a=T.filter(t=>t.start<=s&&s<=t.end);
+  const d=new Date(s+'T00:00'),a=T.filter(t=>t.start&&(t.end||t.start)&&t.start<=s&&s<=(t.end||t.start));
   $('#pb').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📅 ${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()+543}</h3><button class="ib" onclick="pm.classList.remove('on')">✕</button></div>
   <div>${a.map(t=>`<div class="row" style="cursor:pointer" onclick="showT('${esc(t.id)}')"><span>${esc(t.title)}</span><span class="pill ${t.progress>=100?'s-done':'s-run'}">${t.progress}%</span></div>`).join('')||'<p style="color:var(--mu)">ไม่มีงานในวันนี้</p>'}</div>
   ${head?`<button class="btn d" style="width:100%" onclick="pm.classList.remove('on');openT(null,'${s}')">＋ เพิ่มงานวันนี้</button>`:''}`;
@@ -1191,7 +1192,7 @@ function openT(id,date){
   if(!head)return;
   if(!E.length)return alert('กรุณาเพิ่มพนักงานก่อน');
   edit=T.find(t=>t.id===id)||null;
-  const D=date||TODAY,t=edit||{title:'',assignees:[],priority:0,deadline:D,start:D,end:D,progress:0};
+  const D=date||'',t=edit||{title:'',assignees:[],priority:0,deadline:D,start:D,end:D,progress:0};
   
   const staffChips=E.map(e=>{
     const checked=t.assignees.includes(e.id)?'checked':'';
@@ -1217,12 +1218,12 @@ function openT(id,date){
 
   <div class="two">
     <label>ระดับความสำคัญ<select name="priority">${PR.map((n,i)=>`<option value="${i}" ${t.priority===i?'selected':''}>${n}</option>`).join('')}</select></label>
-    <label>กำหนดส่ง (Deadline)<input type="date" name="deadline" required value="${esc(t.deadline)}"></label>
+    <label>กำหนดส่ง (Deadline) <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small><input type="date" name="deadline" value="${esc(t.deadline||'')}"></label>
   </div>
 
   <div class="two">
-    <label>เริ่มวันที่<input type="date" name="start" required value="${esc(t.start)}"></label>
-    <label>ถึงวันที่<input type="date" name="end" required value="${esc(t.end)}"></label>
+    <label>เริ่มวันที่ <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small><input type="date" name="start" value="${esc(t.start||'')}"></label>
+    <label>ถึงวันที่ <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small><input type="date" name="end" value="${esc(t.end||'')}"></label>
   </div>
 
   <div style="background:var(--soft);border:1px solid var(--bd);border-radius:16px;padding:12px 14px">
@@ -1245,8 +1246,8 @@ const mainFormSubmit=async e=>{
   e.preventDefault();if(!head)return;
   const f=new FormData(e.target),as=f.getAll('as');
   if(!as.length)return alert('กรุณาเลือกผู้รับผิดชอบอย่างน้อย 1 คน');
-  const o={title:f.get('title').trim(),assignees:as,priority:+f.get('priority'),deadline:f.get('deadline'),start:f.get('start'),end:f.get('end'),progress:Math.round(+f.get('progress'))};
-  if(o.end<o.start)return alert('"ถึงวันที่" ต้องไม่ก่อน "เริ่มวันที่"');
+  const o={title:f.get('title').trim(),assignees:as,priority:+f.get('priority'),deadline:(f.get('deadline')||'').trim(),start:(f.get('start')||'').trim(),end:(f.get('end')||'').trim(),progress:Math.round(+f.get('progress'))};
+  if(o.start&&o.end&&o.end<o.start)return alert('"ถึงวันที่" ต้องไม่ก่อน "เริ่มวันที่"');
   await w(async()=>{
     if(edit)await db.doc('tasks/'+edit.id).update(o);
     else{
@@ -1283,7 +1284,7 @@ $('#lf').onsubmit=async e=>{
 };
 
 let unsubs=[];
-const normT=k=>{const d=k.data();return {id:k.id,...d,title:d.title||'',assignees:Array.isArray(d.assignees)?d.assignees:[],progress:Math.min(100,Math.max(0,num(d.progress))),priority:Math.min(3,Math.max(0,Math.round(num(d.priority)))),deadline:d.deadline||'',start:d.start||'',end:d.end||d.start||''}};
+const normT=k=>{const d=k.data();return {id:k.id,...d,title:d.title||'',assignees:Array.isArray(d.assignees)?d.assignees:[],progress:Math.min(100,Math.max(0,num(d.progress))),priority:Math.min(3,Math.max(0,Math.round(num(d.priority)))),deadline:d.deadline||'',start:d.start||'',end:d.end||''}};
 
 function watchAll(){
   unsubs.forEach(u=>{try{u&&u()}catch(_){}});unsubs=[];
