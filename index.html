@@ -5,8 +5,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f8fafc;--card:#ffffff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pri:#6366f1;--pri-light:#eef2ff;--dk:#0f172a;--soft:#f1f5f9;--gn:#10b981;--bl:#3b82f6;--yw:#f59e0b;--rd:#f43f5e;--in:#4f46e5;--shadow:0 10px 30px -5px rgba(99,102,241,0.1), 0 8px 10px -6px rgba(0,0,0,0.04)}
-:root[data-theme=dark]{--bg:#030712;--card:#0f172a;--tx:#f8fafc;--mu:#94a3b8;--bd:#1e293b;--pri:#6366f1;--soft:#1e293b;--gn:#34d399;--bl:#60a5fa;--yw:#fbbf24;--rd:#fb7185;--in:#a5b4fc;--pri-light:#1e1b4b;--shadow:0 10px 30px -5px rgba(0,0,0,0.4)}
+:root{--bg:#f8fafc;--card:#ffffff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pri:#6366f1;--pri-light:#eef2ff;--dk:#0f172a;--soft:#f1f5f9;--gn:#10b981;--bl:#3b82f6;--yw:#f59e0b;--rd:#f43f5e;--in:#4f46e5;--shadow:0 6px 24px -4px rgba(15,23,42,0.06), 0 2px 6px -1px rgba(15,23,42,0.04)}
+:root[data-theme=dark]{--bg:#0b1120;--card:#131c31;--tx:#e2e8f0;--mu:#94a3b8;--bd:#23304a;--pri:#818cf8;--soft:#1a253c;--gn:#34d399;--bl:#60a5fa;--yw:#fbbf24;--rd:#fb7185;--in:#a5b4fc;--pri-light:#1e2647;--shadow:0 8px 28px -4px rgba(0,0,0,0.35)}
 *{box-sizing:border-box}
 html,body{max-width:100vw;overflow-x:hidden;margin:0;padding:0}
 body{background:var(--bg);background-image:radial-gradient(at 0% 0%, color-mix(in srgb, var(--pri) 8%, transparent) 0px, transparent 50%),radial-gradient(at 100% 100%, color-mix(in srgb, var(--bl) 6%, transparent) 0px, transparent 50%);color:var(--tx);font-family:Sarabun,system-ui,sans-serif;display:flex;min-height:100vh;padding-top:env(safe-area-inset-top,0px);background-attachment:fixed}
@@ -71,27 +71,46 @@ input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0
 .ychip div:first-child{font-size:10px;opacity:.85}.ychip div:last-child{font-size:12.5px;font-weight:700}
 
 /* ตารางและ Mobile Card View */
-.tw{width:100%;overflow-x:auto}
-.tcard{background:var(--card);border:1px solid var(--bd);border-radius:20px;overflow:hidden;width:100%;box-shadow:var(--shadow)}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{padding:12px 10px;border-top:1px solid var(--bd);vertical-align:middle;text-align:center;word-break:break-word}
-th{background:var(--soft);font-weight:700;color:var(--mu);border-top:0;font-size:12px}
+.tw{width:100%;overflow-x:auto;max-height:74vh;border-radius:20px}
+.tcard{background:var(--card);border:1px solid var(--bd);border-radius:20px;overflow:visible;width:100%;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:13px 12px;border-bottom:1px solid color-mix(in srgb,var(--bd) 70%,transparent);vertical-align:middle;text-align:center;word-break:break-word}
+th{background:var(--soft);font-weight:700;color:var(--mu);font-size:12px;position:sticky;top:0;z-index:5;border-bottom:1.5px solid var(--bd)}
+thead tr:first-child th:first-child{border-top-left-radius:19px}
+thead tr:first-child th:last-child{border-top-right-radius:19px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:last-child td:first-child{border-bottom-left-radius:19px}
+tbody tr:last-child td:last-child{border-bottom-right-radius:19px}
 td.l{text-align:left}
+.num-col{text-align:right;font-variant-numeric:tabular-nums}
+.kpi-row{background:color-mix(in srgb,var(--pri) 7%,transparent)}
+.kpi-row td{font-size:13.5px;padding-top:14px;padding-bottom:14px}
 
 td:first-child, th:first-child {
   text-align: center;
   font-weight: 700;
   font-family: Sarabun, system-ui, sans-serif;
   font-size: 13px;
-  width: 60px;
+  width: 58px;
 }
 
-tbody tr{transition:all .15s}
-tbody tr:hover{background:color-mix(in srgb,var(--pri) 6%,transparent);transform:scale(1.002)}
-td.empty{color:var(--mu);padding:28px}
-.acts{display:inline-flex;gap:5px}
-.ib{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:7px 12px;cursor:pointer;font-size:11.5px;font-weight:600;white-space:nowrap;transition:all .2s}
-.ib:hover{background:var(--pri);color:#fff;border-color:var(--pri);transform:translateY(-1px);box-shadow:0 4px 12px rgba(99,102,241,0.3)}
+tbody tr{transition:background .15s ease}
+tbody tr:hover{background:color-mix(in srgb,var(--pri) 6%,transparent)}
+td.empty{color:var(--mu);padding:32px}
+.acts{display:inline-flex;gap:6px;align-items:center}
+.ib{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;transition:all .18s;display:inline-flex;align-items:center;gap:4px}
+.ib:hover{background:var(--pri);color:#fff;border-color:var(--pri);transform:translateY(-1px);box-shadow:0 4px 10px rgba(99,102,241,0.25)}
+.ib.upd{color:var(--bl);border-color:color-mix(in srgb,var(--bl) 30%,transparent);background:color-mix(in srgb,var(--bl) 8%,transparent)}
+.ib.upd:hover{background:var(--bl);color:#fff;border-color:var(--bl)}
+.ib.edt{color:var(--pri);border-color:color-mix(in srgb,var(--pri) 30%,transparent);background:color-mix(in srgb,var(--pri) 8%,transparent)}
+.ib.edt:hover{background:var(--pri);color:#fff;border-color:var(--pri)}
+.ib.del{color:var(--rd);border-color:color-mix(in srgb,var(--rd) 30%,transparent);background:color-mix(in srgb,var(--rd) 8%,transparent)}
+.ib.del:hover{background:var(--rd);color:#fff;border-color:var(--rd)}
+.clr-date{border:1px solid var(--bd);background:var(--soft);color:var(--mu);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+.clr-date:hover{color:var(--rd);border-color:var(--rd);background:color-mix(in srgb,var(--rd) 10%,transparent)}
+.qprog-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.qprog-btn{flex:1;min-width:44px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:5px 8px;font:600 12px Sarabun,sans-serif;cursor:pointer;transition:all .15s}
+.qprog-btn:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-light)}
 .assignee-chip-container{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .assignee-chip{background:var(--pri-light);color:var(--pri);border:1px solid color-mix(in srgb,var(--pri) 25%,transparent);border-radius:99px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
 .assignee-chip::before{content:'👤';font-size:9px}
@@ -557,13 +576,13 @@ function opsDash(){
         <table>
           <thead><tr><th style="text-align:left;width:65%">รายการสรุป</th><th style="text-align:right;width:35%">มูลค่า (บาท)</th></tr></thead>
           <tbody>
-            <tr><td class="l"><b>มูลค่างาน (ก่อน VAT)</b></td><td style="text-align:right"><b>${money(calcVal)}</b></td></tr>
-            <tr><td class="l">ยอดประเมิน CCS</td><td style="text-align:right">${money(calcCcs)}</td></tr>
-            <tr><td class="l" style="color:var(--yw)">มูลค่า ยอด PR (รวม VAT)</td><td style="text-align:right;color:var(--yw)">${money(calcPo)}</td></tr>
-            <tr><td class="l" style="color:var(--yw)">มูลค่า ยอด PO (รวม VAT)</td><td style="text-align:right;color:var(--yw)">${money(calcPo)}</td></tr>
-            <tr><td class="l">คงเหลือ ยอดมูลค่างาน (ก่อน VAT)</td><td style="text-align:right">${money(calcRem)}</td></tr>
-            <tr><td class="l">คิดเป็นเปอร์เซ็นต์ค่าใช้จ่ายของ PO (%)</td><td style="text-align:right;color:var(--bl)"><b>${calcPctPo}%</b></td></tr>
-            <tr><td class="l" style="color:var(--rd)">คิดเป็นเปอร์เซ็นต์คงเหลือ (%)</td><td style="text-align:right;color:var(--rd);font-weight:700">${calcPctRem}%</td></tr>
+            <tr class="kpi-row"><td class="l"><b>มูลค่างาน (ก่อน VAT)</b></td><td class="num-col"><b>${money(calcVal)}</b></td></tr>
+            <tr><td class="l" style="color:var(--gn);font-weight:600">ยอดประเมิน CCS (กำไรรวม)</td><td class="num-col" style="color:var(--gn);font-weight:700">${money(calcCcs)}</td></tr>
+            <tr><td class="l" style="color:var(--yw)">มูลค่า ยอด PR (รวม VAT)</td><td class="num-col" style="color:var(--yw)">${money(calcPo)}</td></tr>
+            <tr><td class="l" style="color:var(--yw)">มูลค่า ยอด PO (รวม VAT)</td><td class="num-col" style="color:var(--yw)">${money(calcPo)}</td></tr>
+            <tr class="kpi-row"><td class="l"><b>คงเหลือ ยอดมูลค่างาน (ก่อน VAT)</b></td><td class="num-col"><b>${money(calcRem)}</b></td></tr>
+            <tr><td class="l">คิดเป็นเปอร์เซ็นต์ค่าใช้จ่ายของ PO (%)</td><td class="num-col" style="color:var(--bl)"><b>${calcPctPo}%</b></td></tr>
+            <tr><td class="l" style="color:var(--rd)">คิดเป็นเปอร์เซ็นต์คงเหลือ (%)</td><td class="num-col" style="color:var(--rd);font-weight:700">${calcPctRem}%</td></tr>
           </tbody>
         </table>
       </div>
@@ -574,12 +593,12 @@ function opsDash(){
         <table>
           <thead><tr><th style="text-align:left;width:65%">รายการสรุป</th><th style="text-align:right;width:35%">มูลค่า (บาท)</th></tr></thead>
           <tbody>
-            <tr><td class="l"><b>มูลค่างาน (ก่อน VAT) เรียกเก็บแล้ว</b></td><td style="text-align:right"><b>${money(billedVal)}</b></td></tr>
-            <tr><td class="l">ยอดประเมิน CCS</td><td style="text-align:right">${money(billedProfit)}</td></tr>
-            <tr><td class="l" style="color:var(--yw)">มูลค่า ยอด PO (รวม VAT)</td><td style="text-align:right;color:var(--yw)">${money(billedPo)}</td></tr>
-            <tr><td class="l">คงเหลือ ยอดมูลค่างาน (ก่อน VAT)</td><td style="text-align:right">${money(billedRem)}</td></tr>
-            <tr><td class="l">คิดเป็นเปอร์เซ็นต์ค่าใช้จ่ายของ PO (%)</td><td style="text-align:right;color:var(--bl)"><b>${pBilled}%</b></td></tr>
-            <tr><td class="l" style="color:var(--rd)">คิดเป็นเปอร์เซ็นต์คงเหลือ (%)</td><td style="text-align:right;color:var(--rd);font-weight:700">${remBilled}%</td></tr>
+            <tr class="kpi-row"><td class="l"><b>มูลค่างาน (ก่อน VAT) เรียกเก็บแล้ว</b></td><td class="num-col"><b>${money(billedVal)}</b></td></tr>
+            <tr><td class="l" style="color:var(--gn);font-weight:600">ยอดประเมิน CCS (กำไรวางบิลแล้ว)</td><td class="num-col" style="color:var(--gn);font-weight:700">${money(billedProfit)}</td></tr>
+            <tr><td class="l" style="color:var(--yw)">มูลค่า ยอด PO (รวม VAT)</td><td class="num-col" style="color:var(--yw)">${money(billedPo)}</td></tr>
+            <tr class="kpi-row"><td class="l"><b>คงเหลือ ยอดมูลค่างาน (ก่อน VAT)</b></td><td class="num-col"><b>${money(billedRem)}</b></td></tr>
+            <tr><td class="l">คิดเป็นเปอร์เซ็นต์ค่าใช้จ่ายของ PO (%)</td><td class="num-col" style="color:var(--bl)"><b>${pBilled}%</b></td></tr>
+            <tr><td class="l" style="color:var(--rd)">คิดเป็นเปอร์เซ็นต์คงเหลือ (%)</td><td class="num-col" style="color:var(--rd);font-weight:700">${remBilled}%</td></tr>
           </tbody>
         </table>
       </div>
@@ -888,8 +907,8 @@ function rows(){
   return list().map((t,i)=>{
     const l=left(t),id=esc(t.id);
     const act=head
-      ?`<span class="acts"><button class="ib" title="อัปเดต" onclick="event.stopPropagation();openProgress('${id}')">📊</button><button class="ib" title="แก้ไข" onclick="event.stopPropagation();openT('${id}')">✎</button><button class="ib" title="ลบ" style="color:var(--rd)" onclick="event.stopPropagation();delT('${id}')">🗑</button></span>`
-      :`<button class="ib" onclick="event.stopPropagation();openProgress('${id}')">📊 อัปเดต</button>`;
+      ?`<span class="acts"><button class="ib upd" title="อัปเดตความคืบหน้า" onclick="event.stopPropagation();openProgress('${id}')">📊 อัปเดต</button><button class="ib edt" title="แก้ไขงาน" onclick="event.stopPropagation();openT('${id}')">✎</button><button class="ib del" title="ลบงาน" onclick="event.stopPropagation();delT('${id}')">🗑</button></span>`
+      :`<button class="ib upd" onclick="event.stopPropagation();openProgress('${id}')">📊 อัปเดต %</button>`;
     return `<tr onclick="showT('${id}')" style="cursor:pointer">
     <td>${i+1}</td>
     <td class="l"><b>${esc(t.title)}</b></td>
@@ -966,7 +985,7 @@ function pmRows(){
       <td class="l">${fList}${x.note?'<br><small style="color:var(--mu)">หมายเหตุ: '+esc(x.note)+'</small>':''}</td>
       <td style="white-space:nowrap">${esc(x.deadline||'-')}<br>${dlBadge}</td>
       <td><span class="pill ${pmStc}">${pmStatus}</span></td>
-      <td><span class="acts"><button class="ib" title="อัปเดตสถานะ" onclick="event.stopPropagation();openPMProgress('${esc(x.id)}')">📊</button><button class="ib" title="จัดการ/แก้ไข" onclick="event.stopPropagation();openPM('${esc(x.id)}')">✎</button><button class="ib" title="ลบ" style="color:var(--rd)" onclick="event.stopPropagation();delPM('${esc(x.id)}')">🗑</button></span></td>
+      <td><span class="acts"><button class="ib upd" title="อัปเดตสถานะ" onclick="event.stopPropagation();openPMProgress('${esc(x.id)}')">📊 สถานะ</button><button class="ib edt" title="จัดการ/แก้ไข" onclick="event.stopPropagation();openPM('${esc(x.id)}')">✎</button><button class="ib del" title="ลบ" onclick="event.stopPropagation();delPM('${esc(x.id)}')">🗑</button></span></td>
     </tr>`;
   }).join('')||'<tr><td colspan="6" class="empty">ยังไม่มีข้อมูล PM Maintenance</td></tr>';
 }
@@ -1163,8 +1182,14 @@ function openProgress(id){
   pm.classList.remove('on');
   $('#f').innerHTML=`<h3 style="margin:0">อัปเดตความคืบหน้างาน</h3>
   <p style="margin:0;color:var(--mu);font-size:13px">${esc(t.title)}</p>
-  <label>ความคืบหน้าปัจจุบัน: <span id="pv2">${t.progress}</span>%
-  <input type="range" name="progress" min="0" max="100" step="5" value="${t.progress}" oninput="pv2.textContent=this.value"></label>
+  <div style="background:var(--soft);border:1px solid var(--bd);border-radius:16px;padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-size:13px;font-weight:700">ความคืบหน้าปัจจุบัน</span>
+      <span class="prog-badge"><span id="pv2">${t.progress}</span>%</span>
+    </div>
+    <input type="range" id="prange2" name="progress" min="0" max="100" step="5" value="${t.progress}" oninput="pv2.textContent=this.value" style="padding:0;accent-color:var(--pri)">
+    <div class="qprog-bar">${[0,25,50,75,100].map(v=>`<button type="button" class="qprog-btn" onclick="prange2.value=${v};pv2.textContent=${v}">${v}%</button>`).join('')}</div>
+  </div>
   <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button><button class="btn d">บันทึกความคืบหน้า</button></div>`;
   document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async e=>{
@@ -1218,12 +1243,12 @@ function openT(id,date){
 
   <div class="two">
     <label>ระดับความสำคัญ<select name="priority">${PR.map((n,i)=>`<option value="${i}" ${t.priority===i?'selected':''}>${n}</option>`).join('')}</select></label>
-    <label>กำหนดส่ง (Deadline) <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small><input type="date" name="deadline" value="${esc(t.deadline||'')}"></label>
+    <label><span style="display:flex;justify-content:space-between;align-items:center"><span>กำหนดส่ง (Deadline) <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small></span><button type="button" class="clr-date" onclick="this.closest('label').querySelector('input').value=''">✕ ไม่ระบุ</button></span><input type="date" name="deadline" value="${esc(t.deadline||'')}"></label>
   </div>
 
   <div class="two">
-    <label>เริ่มวันที่ <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small><input type="date" name="start" value="${esc(t.start||'')}"></label>
-    <label>ถึงวันที่ <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small><input type="date" name="end" value="${esc(t.end||'')}"></label>
+    <label><span style="display:flex;justify-content:space-between;align-items:center"><span>เริ่มวันที่ <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small></span><button type="button" class="clr-date" onclick="this.closest('label').querySelector('input').value=''">✕ ไม่ระบุ</button></span><input type="date" name="start" value="${esc(t.start||'')}"></label>
+    <label><span style="display:flex;justify-content:space-between;align-items:center"><span>ถึงวันที่ <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small></span><button type="button" class="clr-date" onclick="this.closest('label').querySelector('input').value=''">✕ ไม่ระบุ</button></span><input type="date" name="end" value="${esc(t.end||'')}"></label>
   </div>
 
   <div style="background:var(--soft);border:1px solid var(--bd);border-radius:16px;padding:12px 14px">
@@ -1231,7 +1256,8 @@ function openT(id,date){
       <span style="font-size:13px;font-weight:700">ความคืบหน้างาน</span>
       <span class="prog-badge"><span id="pv">${t.progress}</span>%</span>
     </div>
-    <input type="range" name="progress" min="0" max="100" step="5" value="${t.progress}" oninput="pv.textContent=this.value" style="padding:0;accent-color:var(--pri)">
+    <input type="range" id="prange1" name="progress" min="0" max="100" step="5" value="${t.progress}" oninput="pv.textContent=this.value" style="padding:0;accent-color:var(--pri)">
+    <div class="qprog-bar">${[0,25,50,75,100].map(v=>`<button type="button" class="qprog-btn" onclick="prange1.value=${v};pv.textContent=${v}">${v}%</button>`).join('')}</div>
   </div>
 
   <div class="tools" style="justify-content:flex-end;margin-top:6px">
