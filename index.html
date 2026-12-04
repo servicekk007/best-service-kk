@@ -190,36 +190,56 @@ th.sortable:hover{color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,va
   #btt{bottom:86px;right:14px;width:40px;height:40px;font-size:16px}
 }
 
+.m-flt-toggle{display:none}
+.m-flt-panel{display:contents}
 @media(max-width:820px){
- body{flex-direction:column;padding-bottom:76px}
- aside{width:100%;height:auto;position:static;flex-direction:row;align-items:center;padding:10px 14px;gap:8px;border-right:0;border-bottom:1px solid var(--bd)}
+ body{flex-direction:column;padding-bottom:78px;background-attachment:scroll}
+ aside{width:100%;height:auto;position:static;flex-direction:row;align-items:center;padding:8px 12px;gap:8px;border-right:0;border-bottom:1px solid var(--bd);box-shadow:none}
  aside>div[style="flex:1"],aside .box:last-child,aside .box small{display:none}
- aside .box{padding:6px 10px;flex:1;border-radius:12px}
- .logo img{width:32px;height:32px}
- .logo b{font-size:14px;white-space:nowrap}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:40;flex-direction:row;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:4px;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
- nav button{flex:1;min-width:0;padding:6px 4px;text-align:center;font-size:10px;border-radius:12px;display:flex;flex-direction:column;align-items:center}
- .ic{display:block;margin:0 0 2px;font-size:17px}.lb{display:none}.sh{display:block}.sw{display:inline}.fw{display:none}
- main{padding:12px;gap:12px}
- .card{padding:16px;border-radius:18px}
- .hd h1{font-size:17px}
- .hd .tools{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
- .hd .tools .btn{padding:9px;font-size:12px;text-align:center;justify-content:center}
- #dm{grid-column:span 2}
- .g4,.g4f{grid-template-columns:repeat(2,1fr);gap:10px}
- .num{font-size:20px}.big{font-size:38px}
- .tools input,.tools select{width:100%;min-width:100%;padding:11px 14px}
+ aside .box{padding:4px 8px;flex:0 1 auto;border-radius:12px}
+ .seg button{padding:5px 9px;font-size:11px}
+ .logo img{width:28px;height:28px}
+ .logo b{font-size:13px;white-space:nowrap}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;flex-direction:row;background:var(--card);border-top:1px solid var(--bd);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));gap:2px;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+ nav button{flex:1;min-width:0;padding:5px 2px;text-align:center;font-size:10px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:1px}
+ nav button:hover{transform:none}
+ .ic{display:block;margin:0;font-size:16px}.lb{display:none}.sh{display:block;font-size:10px;line-height:1.15}.sw{display:inline}.fw{display:none}
+ main{padding:10px;gap:10px}
+ .card{padding:14px;border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+ .card:hover{border-color:var(--bd)}
+ .hd{gap:10px}
+ .hd h1{font-size:16.5px}
+ .hd p{font-size:11.5px}
+ .hd .tools{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;background:none;border:0}
+ .hd .tools .btn{padding:10px 12px;font-size:12.5px;justify-content:center;border-radius:12px}
+ #dm{grid-column:span 2;padding:8px 12px;font-size:12px}
+ .g4,.g4f{grid-template-columns:repeat(2,1fr);gap:8px}
+ .g3,.g2{gap:10px}
+ .st{padding:12px!important}
+ .num{font-size:19px;margin:4px 0 2px}.big{font-size:34px}
+ .tools{padding:10px;gap:8px;border-radius:14px}
+ .tools input,.tools select{width:100%;min-width:100%;padding:10px 12px;font-size:13.5px;border-radius:12px}
+ .m-flt-toggle{display:inline-flex;align-items:center;justify-content:space-between;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12.5px Sarabun,sans-serif;cursor:pointer}
+ .m-flt-panel{display:none;flex-direction:column;gap:8px;width:100%}
+ .m-flt-panel.open{display:flex}
+ .filter-pill-bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;gap:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .filter-pill-bar::-webkit-scrollbar{display:none}
+ .f-pill{flex:none;white-space:nowrap;padding:6px 12px;font-size:12px}
+ .sales-filter-grid{grid-template-columns:1fr!important}
+ .summary-grid{grid-template-columns:1fr!important}
  .two{grid-template-columns:1fr}
  .staff-selector{grid-template-columns:repeat(2,1fr)}
+ .mod form,.pbox{padding:18px;border-radius:20px;max-height:88vh}
+ .ib{padding:7px 11px;font-size:12.5px;border-radius:10px}
  
  .desktop-view{display:none!important}
  .mobile-view{display:flex!important;flex-direction:column;gap:10px}
  .tcard{background:transparent;border:0;box-shadow:none}
- .m-card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;box-shadow:0 4px 15px rgba(0,0,0,.03);display:flex;flex-direction:column;gap:8px;transition:all .2s}
- .m-card:active{transform:scale(0.98)}
+ .m-card{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:13px;box-shadow:0 2px 10px rgba(15,23,42,.04);display:flex;flex-direction:column;gap:8px}
+ .m-card:active{transform:scale(0.99)}
  .m-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
  .m-card-body{font-size:12px;color:var(--mu);display:grid;gap:4px;border-top:1px dashed var(--bd);border-bottom:1px dashed var(--bd);padding:8px 0}
- .m-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:4px}
+ .m-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:2px}
 }
 </style></head><body>
 <aside>
@@ -967,13 +987,17 @@ function rows(){
   </tr>`}).join('')||'<tr><td colspan="9" class="empty">ไม่พบงาน</td></tr>';
 }
 
+let mFltOpen=false;
 function tb(){
   const o=(a,sel)=>a.map(([v,l])=>`<option value="${esc(v)}" ${String(sel)===String(v)?'selected':''}>${esc(l)}</option>`).join('');
-  return `<div class="card tools">🔍<input id="fq" placeholder="ค้นหารายละเอียดงาน หรือ ผู้รับผิดชอบ..." value="${esc(flt.q)}"><span style="color:var(--mu)">ตัวกรอง:</span>
+  const activeCnt=[flt.e,flt.s,flt.p!==''?flt.p:'',myId].filter(Boolean).length;
+  return `<div class="card tools"><input id="fq" placeholder="🔍 ค้นหางาน หรือ ผู้รับผิดชอบ..." value="${esc(flt.q)}">
+  <button type="button" class="m-flt-toggle" onclick="mFltOpen=!mFltOpen;render()"><span>🎛 ตัวกรองเพิ่มเติม${activeCnt?' ('+activeCnt+')':''}</span><span>${mFltOpen?'▲':'▼'}</span></button>
+  <div class="m-flt-panel ${mFltOpen?'open':''}">
   <select onchange="flt.e=this.value;render()">${o([['','พนักงานทั้งหมด'],...E.map(e=>[e.id,e.name])],flt.e)}</select>
   <select onchange="flt.s=this.value;render()">${o([['','ทุกสถานะ'],['รอเริ่ม','รอเริ่ม'],['กำลังดำเนินการ','กำลังดำเนินการ'],['เสร็จสิ้น','เสร็จสิ้น']],flt.s)}</select>
   <select onchange="flt.p=this.value;render()">${o([['','ทุกความสำคัญ'],...PR.map((n,i)=>[i,n])],flt.p)}</select>
-  <select onchange="myId=this.value;render()">${o([['','📌 งานของฉัน (เลือกชื่อ)'],...E.map(e=>[e.id,e.name])],myId)}</select></div>
+  <select onchange="myId=this.value;render()">${o([['','📌 งานของฉัน (เลือกชื่อ)'],...E.map(e=>[e.id,e.name])],myId)}</select></div></div>
   <div class="tw" style="margin-top:16px">
     <div class="tcard"><table class="desktop-view"><thead><tr><th>ลำดับ</th><th style="text-align:left">รายละเอียดงาน</th><th>ผู้รับผิดชอบ</th><th class="sortable" onclick="toggleSort(sortT,'priority')">ความสำคัญ${sortArrow(sortT,'priority')}</th><th class="sortable" onclick="toggleSort(sortT,'deadline')">Deadline${sortArrow(sortT,'deadline')}</th><th>สถานะ</th><th>วันคงเหลือ</th><th class="sortable" onclick="toggleSort(sortT,'progress')">ความคืบหน้า${sortArrow(sortT,'progress')}</th><th>จัดการ</th></tr></thead><tbody id="tbody">${rows()}</tbody></table></div>
     <div class="mobile-view" id="m-cards">${renderMobileCards()}</div>
