@@ -176,6 +176,24 @@ td.empty{color:var(--mu);padding:32px}
 
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:calc(100% - 28px);text-align:center;background:var(--dk);color:#fff;padding:12px 24px;border-radius:99px;opacity:0;transition:all .3s;z-index:99;pointer-events:none;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.3);font-size:13px}
 #toast.on{opacity:1;bottom:34px}
+.theme-dots{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:var(--soft);border:1px solid var(--bd);border-radius:12px}
+.tdot{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .18s,box-shadow .18s;padding:0}
+.tdot:hover{transform:scale(1.18)}
+.tdot.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--card);transform:scale(1.15)}
+.nav-badge{margin-left:auto;background:var(--rd);color:#fff;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;line-height:1.5;box-shadow:0 2px 8px color-mix(in srgb,var(--rd) 45%,transparent)}
+nav button{position:relative}
+th.sortable{cursor:pointer;user-select:none;transition:color .15s,background .15s}
+th.sortable:hover{color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,var(--soft))}
+.sort-ind{font-size:10px;margin-left:4px;opacity:.75}
+#btt{position:fixed;right:20px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--pri);color:#fff;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px color-mix(in srgb,var(--pri) 45%,transparent);display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(12px);transition:all .25s;z-index:45}
+#btt.on{opacity:1;pointer-events:auto;transform:translateY(0)}
+#btt:hover{transform:translateY(-3px) scale(1.05)}
+#confetti-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:120}
+@media(max-width:820px){
+  .nav-badge{position:absolute;top:3px;right:8px;margin-left:0;padding:0 5px;font-size:9px}
+  #btt{bottom:86px;right:14px;width:40px;height:40px;font-size:16px}
+  .theme-dots{grid-column:span 2;justify-content:center}
+}
 
 @media(max-width:820px){
  body{flex-direction:column;padding-bottom:76px}
@@ -218,11 +236,13 @@ td.empty{color:var(--mu);padding:32px}
 </aside>
 <main>
  <div class="card hd"><div><h1 id="ttl"></h1><p id="sub"></p></div>
-  <div class="tools"><button class="btn" id="dm">🌙 โหมด</button><button class="btn g" id="ex">⬇ ส่งออก CSV</button><button class="btn d" id="nt">＋ คีย์งานใหม่</button></div></div>
+  <div class="tools"><div class="theme-dots" id="acc-dots" title="เลือกโทนสีหลัก"></div><button class="btn" id="dm">🌙 โหมด</button><button class="btn g" id="ex">⬇ ส่งออก CSV</button><button class="btn d" id="nt">＋ คีย์งานใหม่</button></div></div>
  <div id="v"></div>
 </main>
 <div class="mod" id="lm"><form id="lf"><h3 style="margin:0">เข้าสู่ระบบหัวหน้างาน</h3><label>อีเมล<input type="email" name="em" required autocomplete="username"></label><label>รหัสผ่าน<input type="password" name="pw" required autocomplete="current-password"></label><div id="le" style="color:var(--rd);font-size:12.5px"></div><div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('lm').classList.remove('on')">ยกเลิก</button><button class="btn d">เข้าสู่ระบบ</button></div></form></div>
 <div class="mod" id="pm"><div class="pbox" id="pb"></div></div>
+<canvas id="confetti-canvas"></canvas>
+<button id="btt" title="เลื่อนกลับขึ้นบนสุด" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <div id="toast"></div>
 <div class="mod" id="mod"><form id="f"></form></div>
 <script>
@@ -260,6 +280,7 @@ let SalesSummary={
 };
 
 let view='ov',subView='ov1',head=false,cm=new Date(),flt={q:'',e:'',s:'',p:''},pmMonth='',pmFlt={q:''},salesYear='',salesFlt={q:'',s:''},contractFlt={q:'',s:''},db=null,edit=null,editPM=null,editC=null,editS=null,myId='';
+let sortT={k:'created',d:1},sortC={k:'',d:1},sortS={k:'ccs',d:-1},sortPM={k:'deadline',d:1};
 let loaded={t:false,pm:false,e:false};
 $('#today').textContent=TODAY;
 setInterval(()=>{if(ymd(new Date())!==TODAY)location.reload()},60000);
@@ -308,7 +329,13 @@ const showCnt=k=>CNT[k];
 
 function nav(){
   const keys=Object.keys(VIEWS).filter(k=>head||(k!=='ct'&&k!=='sl'));
-  $('#nav').innerHTML=keys.map(k=>`<button data-k="${k}" class="${k===view?'on':''}"><span class="ic">${IC[k]}</span><span class="lb">${VIEWS[k][1]}${showCnt(k)?' ('+CNT[k]()+')':''}</span><span class="sh">${SH[k]}</span></button>`).join('');
+  const tNear=T.filter(near).length;
+  const pmNear=PM.filter(x=>(x.progress||0)<100&&x.deadline&&dd(x.deadline,TODAY)<=3).length;
+  const badg={tb:tNear,pm:pmNear};
+  $('#nav').innerHTML=keys.map(k=>{
+    const b=badg[k]?`<span class="nav-badge" title="ใกล้ถึงหรือเลยกำหนด ${badg[k]} รายการ">${badg[k]}</span>`:'';
+    return `<button data-k="${k}" class="${k===view?'on':''}"><span class="ic">${IC[k]}</span><span class="lb">${VIEWS[k][1]}${showCnt(k)?' ('+CNT[k]()+')':''}</span><span class="sh">${SH[k]}</span>${b}</button>`;
+  }).join('');
 }
 $('#nav').onclick=e=>{const b=e.target.closest('button'),k=b&&b.dataset.k;if(k){view=k;if(k==='ov')subView='ov1';scrollTo(0,0);render()}};
 
@@ -700,7 +727,19 @@ function openEditExcelSections(){
 }
 
 /* ---------- สัญญาโครงการ ---------- */
-const filteredContracts=()=>{const q=contractFlt.q.trim().toLowerCase();return Contracts.filter(c=>(!q||[c.name,c.code,c.loc].join(' ').toLowerCase().includes(q))&&(!contractFlt.s||c.status===contractFlt.s))};
+const toggleSort=(st,k)=>{if(st.k===k)st.d*=-1;else{st.k=k;st.d=1}render()};
+const sortArrow=(st,k)=>st.k===k?`<span class="sort-ind">${st.d===1?'▲':'▼'}</span>`:`<span class="sort-ind" style="opacity:.3">⇅</span>`;
+const filteredContracts=()=>{
+  const q=contractFlt.q.trim().toLowerCase();
+  const arr=Contracts.filter(c=>(!q||[c.name,c.code,c.loc].join(' ').toLowerCase().includes(q))&&(!contractFlt.s||c.status===contractFlt.s));
+  if(!sortC.k)return arr;
+  return [...arr].sort((a,b)=>{
+    if(sortC.k==='val')return (num(a.val)-num(b.val))*sortC.d;
+    if(sortC.k==='profit')return (profitOf(a)-profitOf(b))*sortC.d;
+    if(sortC.k==='deadline')return ((a.deadline||'9999').localeCompare(b.deadline||'9999'))*sortC.d;
+    return 0;
+  });
+};
 function contracts(){
   if(!head)return lock('ข้อมูลสัญญาโครงการ');
   const list=filteredContracts();
@@ -717,7 +756,7 @@ function contracts(){
     </div>
   </div>
   <div class="grid g3" style="margin-top:16px">${c('มูลค่างานรวม (Pre-VAT)',tv,'var(--tx)')}${c('ต้นทุนรวมทั้งหมด',tc,'var(--yw)')}${c('กำไรรวมสุทธิ',tp,'var(--gn)')}</div>
-  <div class="tw" style="margin-top:16px"><div class="tcard"><table><thead><tr><th>ลำดับ</th><th>เลขที่ใบเสนอราคา</th><th style="text-align:left">ชื่อโครงการ / สถานที่</th><th>Deadline</th><th>มูลค่างาน</th><th>ต้นทุน</th><th>กำไรสุทธิ</th><th>สถานะ</th><th>การชำระเงิน</th><th>จัดการ</th></tr></thead><tbody>
+  <div class="tw" style="margin-top:16px"><div class="tcard"><table><thead><tr><th>ลำดับ</th><th>เลขที่ใบเสนอราคา</th><th style="text-align:left">ชื่อโครงการ / สถานที่</th><th class="sortable" onclick="toggleSort(sortC,'deadline')">Deadline${sortArrow(sortC,'deadline')}</th><th class="sortable" onclick="toggleSort(sortC,'val')">มูลค่างาน${sortArrow(sortC,'val')}</th><th>ต้นทุน</th><th class="sortable" onclick="toggleSort(sortC,'profit')">กำไรสุทธิ${sortArrow(sortC,'profit')}</th><th>สถานะ</th><th>การชำระเงิน</th><th>จัดการ</th></tr></thead><tbody>
   ${list.map((ct,i)=>`<tr>
     <td>${i+1}</td>
     <td style="white-space:nowrap">${esc(ct.code)}</td>
@@ -779,9 +818,11 @@ const filteredSales = () => {
     const matchStatus = !salesFlt.s || x.status === salesFlt.s;
     return matchYear && matchQuery && matchStatus;
   }).sort((a, b) => {
+    if(sortS.k==='val')return (num(a.val)-num(b.val))*sortS.d;
+    if(sortS.k==='profit')return (profitOf(a)-profitOf(b))*sortS.d;
     const ccsA = a.ccs || a.date || '';
     const ccsB = b.ccs || b.date || '';
-    return ccsB.localeCompare(ccsA, undefined, { numeric: true, sensitivity: 'base' });
+    return ccsA.localeCompare(ccsB, undefined, { numeric: true, sensitivity: 'base' }) * sortS.d;
   });
 };
 
@@ -828,7 +869,7 @@ function sales(){
     ${ys.map(o => `<div class="ychip ${salesYear === o.y ? 'on' : ''}" onclick="salesYear='${esc(o.y)}';render()"><div>ปี ${o.y} (${o.count})</div><div>${o.pct}% <span style="font-size:9px;font-weight:400">(${kfmt(o.v)})</span></div></div>`).join('')}
   </div>
   <div class="grid g3" style="margin-top:16px">${c('มูลค่าขายรวม ' + (salesYear ? 'ปี ' + salesYear : 'ทุกปี'), tv, 'var(--tx)')}${c('ต้นทุนรวมทั้งหมด', tc, 'var(--yw)')}${c('กำไรรวมสุทธิ', tp, 'var(--gn)')}</div>
-  <div class="tw" style="margin-top:16px"><div class="tcard"><table><thead><tr><th>ลำดับ</th><th>เลขที่ CCS</th><th style="text-align:left">โครงการ / สถานที่</th><th>ช่วงเวลา</th><th>มูลค่าก่อน VAT</th><th>ต้นทุน</th><th>กำไรสุทธิ</th><th>สถานะใบเสนอราคา</th><th>จัดการ</th></tr></thead><tbody>
+  <div class="tw" style="margin-top:16px"><div class="tcard"><table><thead><tr><th>ลำดับ</th><th class="sortable" onclick="toggleSort(sortS,'ccs')">เลขที่ CCS${sortArrow(sortS,'ccs')}</th><th style="text-align:left">โครงการ / สถานที่</th><th>ช่วงเวลา</th><th class="sortable" onclick="toggleSort(sortS,'val')">มูลค่าก่อน VAT${sortArrow(sortS,'val')}</th><th>ต้นทุน</th><th class="sortable" onclick="toggleSort(sortS,'profit')">กำไรสุทธิ${sortArrow(sortS,'profit')}</th><th>สถานะใบเสนอราคา</th><th>จัดการ</th></tr></thead><tbody>
   ${list.map((s, i) => {
     const sD = s.startDate || '', eD = s.endDate || '';
     const period = (sD || eD) ? `<div>⏳ ${esc(sD || '-')} → ${esc(eD || '-')}<br>${dueBadge(eD || sD)}</div>` : '<span style="color:var(--mu);font-size:11px">ไม่ระบุ</span>';
@@ -879,7 +920,16 @@ function openS(id){
 const delS=id=>head&&confirm('ลบรายการงานขายนี้?')&&w(async()=>{await db.doc('sales/'+id).delete();toast('🗑 ลบรายการงานขายแล้ว');playBeep('error')});
 
 /* ---------- ตารางงาน ---------- */
-function list(){const q=flt.q.trim().toLowerCase();return T.filter(t=>(!q||(t.title+' '+(t.code||'')+' '+t.assignees.map(nm).join(' ')).toLowerCase().includes(q))&&(!flt.e||t.assignees.includes(flt.e))&&(!flt.s||status(t)===flt.s)&&(flt.p===''||t.priority===+flt.p)&&(!myId||t.assignees.includes(myId))).sort((a,b)=>(a.created||'').localeCompare(b.created||''))}
+function list(){
+  const q=flt.q.trim().toLowerCase();
+  const arr=T.filter(t=>(!q||(t.title+' '+(t.code||'')+' '+t.assignees.map(nm).join(' ')).toLowerCase().includes(q))&&(!flt.e||t.assignees.includes(flt.e))&&(!flt.s||status(t)===flt.s)&&(flt.p===''||t.priority===+flt.p)&&(!myId||t.assignees.includes(myId)));
+  return arr.sort((a,b)=>{
+    if(sortT.k==='priority')return (a.priority-b.priority)*sortT.d;
+    if(sortT.k==='deadline')return ((a.deadline||'9999-12-31').localeCompare(b.deadline||'9999-12-31'))*sortT.d;
+    if(sortT.k==='progress')return (a.progress-b.progress)*sortT.d;
+    return ((a.created||'').localeCompare(b.created||''))*sortT.d;
+  });
+}
 
 function renderMobileCards(){
   const items=list();
@@ -930,7 +980,7 @@ function tb(){
   <select onchange="flt.p=this.value;render()">${o([['','ทุกความสำคัญ'],...PR.map((n,i)=>[i,n])],flt.p)}</select>
   <select onchange="myId=this.value;render()">${o([['','📌 งานของฉัน (เลือกชื่อ)'],...E.map(e=>[e.id,e.name])],myId)}</select></div>
   <div class="tw" style="margin-top:16px">
-    <div class="tcard"><table class="desktop-view"><thead><tr><th>ลำดับ</th><th style="text-align:left">รายละเอียดงาน</th><th>ผู้รับผิดชอบ</th><th>ความสำคัญ</th><th>Deadline</th><th>สถานะ</th><th>วันคงเหลือ</th><th>ความคืบหน้า</th><th>จัดการ</th></tr></thead><tbody id="tbody">${rows()}</tbody></table></div>
+    <div class="tcard"><table class="desktop-view"><thead><tr><th>ลำดับ</th><th style="text-align:left">รายละเอียดงาน</th><th>ผู้รับผิดชอบ</th><th class="sortable" onclick="toggleSort(sortT,'priority')">ความสำคัญ${sortArrow(sortT,'priority')}</th><th class="sortable" onclick="toggleSort(sortT,'deadline')">Deadline${sortArrow(sortT,'deadline')}</th><th>สถานะ</th><th>วันคงเหลือ</th><th class="sortable" onclick="toggleSort(sortT,'progress')">ความคืบหน้า${sortArrow(sortT,'progress')}</th><th>จัดการ</th></tr></thead><tbody id="tbody">${rows()}</tbody></table></div>
     <div class="mobile-view" id="m-cards">${renderMobileCards()}</div>
   </div>`;
 }
@@ -1023,7 +1073,8 @@ function openPMProgress(id){
     const np=num($('#pm_prog_val').value);
     await w(async()=>{
       await db.doc('pm_tasks/'+id).update({progress:np});
-      toast('✅ อัปเดตสถานะ PM เรียบร้อยแล้ว');playBeep('success');document.getElementById('mod').classList.remove('on');
+      if(np>=100){launchConfetti();toast('🎉 งาน PM เสร็จสิ้นสมบูรณ์แล้ว!')}else{toast('✅ อัปเดตสถานะ PM เรียบร้อยแล้ว')}
+      playBeep('success');document.getElementById('mod').classList.remove('on');
     });
   };
 }
@@ -1197,7 +1248,8 @@ function openProgress(id){
     const np=Math.round(+new FormData(e.target).get('progress'));
     await w(async()=>{
       await db.doc('tasks/'+id).update({progress:np,progressBy:head?'หัวหน้างาน':'พนักงาน'});
-      toast('✅ อัปเดตความคืบหน้าเป็น '+np+'% แล้ว');playBeep('success');document.getElementById('mod').classList.remove('on');
+      if(np>=100){launchConfetti();toast('🎉 ยินดีด้วย! งานเสร็จสมบูรณ์ 100% แล้ว')}else{toast('✅ อัปเดตความคืบหน้าเป็น '+np+'% แล้ว')}
+      playBeep('success');document.getElementById('mod').classList.remove('on');
     });
   };
 }
@@ -1280,7 +1332,8 @@ const mainFormSubmit=async e=>{
       const n=Math.max(0,...T.map(t=>parseInt(String(t.code||'').split('-')[1])||0))+1;
       await db.doc('tasks/'+uid()).set({...o,created:TODAY,code:'TSK-'+String(n).padStart(3,'0')});
     }
-    toast('✅ บันทึกเรียบร้อย');playBeep('success');document.getElementById('mod').classList.remove('on');
+    if(o.progress>=100&&(!edit||edit.progress<100)){launchConfetti();toast('🎉 บันทึกและปิดงาน 100% เรียบร้อย!')}else{toast('✅ บันทึกเรียบร้อย')}
+    playBeep('success');document.getElementById('mod').classList.remove('on');
   });
 };
 $('#f').onsubmit=mainFormSubmit;
@@ -1331,11 +1384,64 @@ window.setUser=isMgr=>{
 };
 window.initDb=d=>{db=d;watchAll();render()};
 
-const applyTheme=t=>{document.documentElement.setAttribute('data-theme',t);$('#dm').textContent=t==='dark'?'☀️ โหมดสว่าง':'🌙 โหมดมืด'};
+const ACCENTS=[
+  {id:'indigo',name:'อินดิโก้',pri:'#6366f1',priD:'#818cf8',in:'#4f46e5',inD:'#a5b4fc',light:'#eef2ff',lightD:'#1e2647'},
+  {id:'emerald',name:'มรกต',pri:'#059669',priD:'#34d399',in:'#047857',inD:'#6ee7b7',light:'#ecfdf5',lightD:'#132e28'},
+  {id:'ocean',name:'ฟ้าทะเล',pri:'#0284c7',priD:'#38bdf8',in:'#0369a1',inD:'#7dd3fc',light:'#f0f9ff',lightD:'#13283c'},
+  {id:'amber',name:'ส้มอบอุ่น',pri:'#d97706',priD:'#fbbf24',in:'#b45309',inD:'#fcd34d',light:'#fffbeb',lightD:'#2d2314'},
+  {id:'rose',name:'โรสพิงก์',pri:'#e11d48',priD:'#fb7185',in:'#be123c',inD:'#fda4af',light:'#fff1f2',lightD:'#2e1622'}
+];
+let accentId=localStorage.getItem('accent')||'indigo';
+function applyAccent(id){
+  accentId=id;localStorage.setItem('accent',id);
+  const a=ACCENTS.find(x=>x.id===id)||ACCENTS[0];
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const r=document.documentElement.style;
+  r.setProperty('--pri',isDark?a.priD:a.pri);
+  r.setProperty('--in',isDark?a.inD:a.in);
+  r.setProperty('--pri-light',isDark?a.lightD:a.light);
+  const box=$('#acc-dots');
+  if(box)box.innerHTML=ACCENTS.map(x=>`<button type="button" class="tdot ${x.id===id?'on':''}" style="background:${x.pri}" title="ธีมสี${x.name}" onclick="applyAccent('${x.id}')"></button>`).join('');
+}
+const applyTheme=t=>{document.documentElement.setAttribute('data-theme',t);$('#dm').textContent=t==='dark'?'☀️ โหมดสว่าง':'🌙 โหมดมืด';applyAccent(accentId)};
 let theme=localStorage.getItem('theme');
 if(!theme){const h=new Date().getHours();theme=h>=6&&h<18?'light':'dark'}
 applyTheme(theme);
 $('#dm').onclick=()=>{const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';localStorage.setItem('theme',n);applyTheme(n)};
+
+window.addEventListener('scroll',()=>{
+  const b=$('#btt');if(b)b.classList.toggle('on',window.scrollY>260);
+},{passive:true});
+
+function launchConfetti(){
+  const cv=$('#confetti-canvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  const cols=['#6366f1','#10b981','#f59e0b','#ec4899','#3b82f6','#a855f7'];
+  const pts=Array.from({length:75},()=>({
+    x:cv.width*0.5+(Math.random()-0.5)*260,
+    y:cv.height*0.45,
+    vx:(Math.random()-0.5)*14,
+    vy:-Math.random()*13-4,
+    s:Math.random()*7+5,
+    c:cols[Math.floor(Math.random()*cols.length)],
+    r:Math.random()*Math.PI*2,
+    vr:(Math.random()-0.5)*0.25
+  }));
+  let frame=0;
+  function step(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.38;p.r+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6);
+      ctx.restore();
+    });
+    if(++frame<85)requestAnimationFrame(step);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  requestAnimationFrame(step);
+}
 
 $('#ex').onclick=()=>{
   if(view==='pm'){
