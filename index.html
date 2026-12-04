@@ -294,6 +294,17 @@ th,td{padding:11px 12px;line-height:1.4}
   .num.m{font-size:16px}
   .row{padding:8px 12px;font-size:12px}
 }
+
+/* --- Visual Polish Refinement (v15) --- */
+.tcard{overflow:hidden;border-radius:16px}
+table{border-radius:16px}
+thead tr:first-child th:first-child{border-top-left-radius:16px}
+thead tr:first-child th:last-child{border-top-right-radius:16px}
+tbody tr:last-child td:first-child{border-bottom-left-radius:16px}
+tbody tr:last-child td:last-child{border-bottom-right-radius:16px}
+.card{box-shadow:0 4px 18px -6px rgba(15,23,42,0.06),0 1px 4px rgba(15,23,42,0.03)}
+.pill{font-weight:700;letter-spacing:0.1px}
+.ib{border-radius:9px;padding:6px 10px}
 </style></head><body>
 <aside>
  <div class="logo"><img src="logo.png" alt="Logo" onerror="this.style.display='none'"><div><b>BEST SERVICE KK</b></div></div>
@@ -1583,10 +1594,3 @@ if(FB.apiKey.startsWith("YOUR_")||FB.apiKey.includes("*")){
 }
 </script>
 </body></html>
-```[cite: 15]
-
-<ElicitationsGroup message="หากยังเปิดหรือมองไม่เห็นไฟล์ในหน้าแชท ลองเลือกตัวเลือกด้านล่างได้เลยครับ:">
-  <Elicitation label="กำลังดี สะอาดตาแล้ว" query="เปิดดู index-v14.html แล้วความโปร่งและระยะห่างกำลังดี สะอาดตาเลยครับ"/>
-  <Elicitation label="ขอเพิ่มช่องว่างอีกนิด" query="ใน index-v14.html ยังดูแน่นไปนิด ช่วยเพิ่มช่องว่างในตารางและการ์ดอีกเล็กน้อยครับ"/>
-  <Elicitation label="ขอลดช่องว่างลงอีกนิด" query="ใน index-v14.html ยังดูห่างไปนิด ช่วยลดช่องว่างลงอีกเล็กน้อยครับ"/>
-</ElicitationsGroup>
