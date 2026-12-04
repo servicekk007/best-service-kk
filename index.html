@@ -176,10 +176,6 @@ td.empty{color:var(--mu);padding:32px}
 
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:calc(100% - 28px);text-align:center;background:var(--dk);color:#fff;padding:12px 24px;border-radius:99px;opacity:0;transition:all .3s;z-index:99;pointer-events:none;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.3);font-size:13px}
 #toast.on{opacity:1;bottom:34px}
-.theme-dots{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:var(--soft);border:1px solid var(--bd);border-radius:12px}
-.tdot{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .18s,box-shadow .18s;padding:0}
-.tdot:hover{transform:scale(1.18)}
-.tdot.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--card);transform:scale(1.15)}
 .nav-badge{margin-left:auto;background:var(--rd);color:#fff;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;line-height:1.5;box-shadow:0 2px 8px color-mix(in srgb,var(--rd) 45%,transparent)}
 nav button{position:relative}
 th.sortable{cursor:pointer;user-select:none;transition:color .15s,background .15s}
@@ -192,7 +188,6 @@ th.sortable:hover{color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,va
 @media(max-width:820px){
   .nav-badge{position:absolute;top:3px;right:8px;margin-left:0;padding:0 5px;font-size:9px}
   #btt{bottom:86px;right:14px;width:40px;height:40px;font-size:16px}
-  .theme-dots{grid-column:span 2;justify-content:center}
 }
 
 @media(max-width:820px){
@@ -236,7 +231,7 @@ th.sortable:hover{color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,va
 </aside>
 <main>
  <div class="card hd"><div><h1 id="ttl"></h1><p id="sub"></p></div>
-  <div class="tools"><div class="theme-dots" id="acc-dots" title="เลือกโทนสีหลัก"></div><button class="btn" id="dm">🌙 โหมด</button><button class="btn g" id="ex">⬇ ส่งออก CSV</button><button class="btn d" id="nt">＋ คีย์งานใหม่</button></div></div>
+  <div class="tools"><button class="btn" id="dm">🌙 โหมด</button><button class="btn g" id="ex">⬇ ส่งออก CSV</button><button class="btn d" id="nt">＋ คีย์งานใหม่</button></div></div>
  <div id="v"></div>
 </main>
 <div class="mod" id="lm"><form id="lf"><h3 style="margin:0">เข้าสู่ระบบหัวหน้างาน</h3><label>อีเมล<input type="email" name="em" required autocomplete="username"></label><label>รหัสผ่าน<input type="password" name="pw" required autocomplete="current-password"></label><div id="le" style="color:var(--rd);font-size:12.5px"></div><div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('lm').classList.remove('on')">ยกเลิก</button><button class="btn d">เข้าสู่ระบบ</button></div></form></div>
@@ -1384,26 +1379,7 @@ window.setUser=isMgr=>{
 };
 window.initDb=d=>{db=d;watchAll();render()};
 
-const ACCENTS=[
-  {id:'indigo',name:'อินดิโก้',pri:'#6366f1',priD:'#818cf8',in:'#4f46e5',inD:'#a5b4fc',light:'#eef2ff',lightD:'#1e2647'},
-  {id:'emerald',name:'มรกต',pri:'#059669',priD:'#34d399',in:'#047857',inD:'#6ee7b7',light:'#ecfdf5',lightD:'#132e28'},
-  {id:'ocean',name:'ฟ้าทะเล',pri:'#0284c7',priD:'#38bdf8',in:'#0369a1',inD:'#7dd3fc',light:'#f0f9ff',lightD:'#13283c'},
-  {id:'amber',name:'ส้มอบอุ่น',pri:'#d97706',priD:'#fbbf24',in:'#b45309',inD:'#fcd34d',light:'#fffbeb',lightD:'#2d2314'},
-  {id:'rose',name:'โรสพิงก์',pri:'#e11d48',priD:'#fb7185',in:'#be123c',inD:'#fda4af',light:'#fff1f2',lightD:'#2e1622'}
-];
-let accentId=localStorage.getItem('accent')||'indigo';
-function applyAccent(id){
-  accentId=id;localStorage.setItem('accent',id);
-  const a=ACCENTS.find(x=>x.id===id)||ACCENTS[0];
-  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
-  const r=document.documentElement.style;
-  r.setProperty('--pri',isDark?a.priD:a.pri);
-  r.setProperty('--in',isDark?a.inD:a.in);
-  r.setProperty('--pri-light',isDark?a.lightD:a.light);
-  const box=$('#acc-dots');
-  if(box)box.innerHTML=ACCENTS.map(x=>`<button type="button" class="tdot ${x.id===id?'on':''}" style="background:${x.pri}" title="ธีมสี${x.name}" onclick="applyAccent('${x.id}')"></button>`).join('');
-}
-const applyTheme=t=>{document.documentElement.setAttribute('data-theme',t);$('#dm').textContent=t==='dark'?'☀️ โหมดสว่าง':'🌙 โหมดมืด';applyAccent(accentId)};
+const applyTheme=t=>{document.documentElement.setAttribute('data-theme',t);$('#dm').textContent=t==='dark'?'☀️ โหมดสว่าง':'🌙 โหมดมืด'};
 let theme=localStorage.getItem('theme');
 if(!theme){const h=new Date().getHours();theme=h>=6&&h<18?'light':'dark'}
 applyTheme(theme);
