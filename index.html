@@ -260,6 +260,7 @@ th.sortable:hover{color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,va
  .m-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:2px}
 }
 
+
 /* --- Clean & Balanced Airiness Refinement (v14) --- */
 main{padding:22px 26px;gap:16px}
 .card{padding:18px 22px;border-radius:18px}
@@ -295,6 +296,7 @@ th,td{padding:11px 12px;line-height:1.4}
   .row{padding:8px 12px;font-size:12px}
 }
 
+
 /* --- Visual Polish Refinement (v15) --- */
 .tcard{overflow:hidden;border-radius:16px}
 table{border-radius:16px}
@@ -305,6 +307,7 @@ tbody tr:last-child td:last-child{border-bottom-right-radius:16px}
 .card{box-shadow:0 4px 18px -6px rgba(15,23,42,0.06),0 1px 4px rgba(15,23,42,0.03)}
 .pill{font-weight:700;letter-spacing:0.1px}
 .ib{border-radius:9px;padding:6px 10px}
+
 </style></head><body>
 <aside>
  <div class="logo"><img src="logo.png" alt="Logo" onerror="this.style.display='none'"><div><b>BEST SERVICE KK</b></div></div>
@@ -403,7 +406,7 @@ const VIEWS={
 };
 const IC={ov:'📊',tb:'☰',pm:'🔧',cal:'📅',em:'👥',ct:'💼',sl:'📈'};
 const SH={ov:'ภาพรวม',tb:'ตารางงาน',pm:'PM',cal:'ปฏิทิน',em:'พนักงาน',ct:'สัญญา',sl:'งานขาย'};
-const CNT={tb:()=>T.length,pm:()=>PM.length,em:()=>E.length,ct:()=>Contracts.length,sl:()=>Sales.length};
+const CNT={tb:()=>T.filter(t=>t.progress<100).length,pm:()=>PM.length,em:()=>E.length,ct:()=>Contracts.length,sl:()=>Sales.length};
 const showCnt=k=>CNT[k];
 
 function nav(){
@@ -647,6 +650,7 @@ function opsDash(){
   const calcPctPo = calcVal > 0 ? (calcPo / calcVal * 100).toFixed(2) : '0.00';
   const calcPctRem = (100 - num(calcPctPo)).toFixed(2);
 
+  // คำนวณช่อง "ยอดงานขาย วางบิลแล้ว" จากตารางด้านบน (ExcelSections)
   const svcSec = ExcelSections[0] || { items: [] };
   const salesSec = ExcelSections[1] || { items: [] };
   const findBilledItem = (sec) => (sec.items || []).find(it => (it.name || '').trim().includes('รายการที่วางบิลแล้ว')) || {};
@@ -654,18 +658,24 @@ function opsDash(){
   const svcBilledIt = findBilledItem(svcSec);
   const salesBilledIt = findBilledItem(salesSec);
 
+  // 1. มูลค่างาน (ก่อน VAT) เรียกเก็บแล้ว = รายการที่วางบิลแล้ว ของ งานสัญญาบริการ + งานขายอะไหล่และซ่อม
   const billedVal = num(svcBilledIt.val) + num(salesBilledIt.val);
 
+  // 2. ยอดประเมิน CCS = กำไร (บาท) ของ งานสัญญาบริการ (รายการที่วางบิลแล้ว) + งานขายอะไหล่และซ่อม (รายการที่วางบิลแล้ว)
   const svcBilledProfit = num(svcBilledIt.val) - num(svcBilledIt.cost);
   const salesBilledProfit = num(salesBilledIt.val) - num(salesBilledIt.cost);
   const billedProfit = svcBilledProfit + salesBilledProfit;
 
+  // 3. มูลค่า ยอด PO (รวม VAT) = ยอดรวม / PO เฉพาะแถว "รายการที่วางบิลแล้ว" ของ งานขายอะไหล่และซ่อม และ งานสัญญาบริการ มารวมกัน
   const billedPo = num(salesBilledIt.poTotal) + num(svcBilledIt.poTotal);
 
+  // 4. คงเหลือ ยอดมูลค่างาน (ก่อน VAT) = มูลค่างาน (ก่อน VAT) เรียกเก็บแล้ว - มูลค่า ยอด PO (รวม VAT)
   const billedRem = billedVal - billedPo;
 
+  // 5. คิดเป็นเปอร์เซ็นต์ค่าใช้จ่ายของ PO (%) = (มูลค่างาน (ก่อน VAT) เรียกเก็บแล้ว / มูลค่า ยอด PO (รวม VAT)) * 100
   const pBilled = billedPo > 0 ? (billedVal / billedPo * 100).toFixed(2) : '0.00';
 
+  // 6. คิดเป็นเปอร์เซ็นต์คงเหลือ (%) = (มูลค่างาน (ก่อน VAT) เรียกเก็บแล้ว / คงเหลือ ยอดมูลค่างาน (ก่อน VAT)) * 100
   const remBilled = billedRem !== 0 ? (billedVal / billedRem * 100).toFixed(2) : '0.00';
 
   const summaryTablesHtml = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px" class="summary-grid">
@@ -995,7 +1005,11 @@ const delS=id=>head&&confirm('ลบรายการงานขายนี�
 /* ---------- ตารางงาน ---------- */
 function list(){
   const q=flt.q.trim().toLowerCase();
-  const arr=T.filter(t=>(!q||(t.title+' '+(t.code||'')+' '+t.assignees.map(nm).join(' ')).toLowerCase().includes(q))&&(!flt.e||t.assignees.includes(flt.e))&&(!flt.s||status(t)===flt.s)&&(flt.p===''||t.priority===+flt.p)&&(!myId||t.assignees.includes(myId)));
+  const arr=T.filter(t=>{
+    const st=status(t);
+    const matchStatus=flt.s===''?(st!=='เสร็จสิ้น'):(flt.s==='ALL'?true:(st===flt.s));
+    return (!q||(t.title+' '+(t.code||'')+' '+t.assignees.map(nm).join(' ')).toLowerCase().includes(q))&&(!flt.e||t.assignees.includes(flt.e))&&matchStatus&&(flt.p===''||t.priority===+flt.p)&&(!myId||t.assignees.includes(myId));
+  });
   return arr.sort((a,b)=>{
     if(sortT.k==='priority')return (a.priority-b.priority)*sortT.d;
     if(sortT.k==='deadline')return ((a.deadline||'9999-12-31').localeCompare(b.deadline||'9999-12-31'))*sortT.d;
@@ -1054,14 +1068,26 @@ let mFltOpen=false;
 function tb(){
   const o=(a,sel)=>a.map(([v,l])=>`<option value="${esc(v)}" ${String(sel)===String(v)?'selected':''}>${esc(l)}</option>`).join('');
   const activeCnt=[flt.e,flt.s,flt.p!==''?flt.p:'',myId].filter(Boolean).length;
-  return `<div class="card tools"><input id="fq" placeholder="🔍 ค้นหางาน หรือ ผู้รับผิดชอบ..." value="${esc(flt.q)}">
-  <button type="button" class="m-flt-toggle" onclick="mFltOpen=!mFltOpen;render()"><span>🎛 ตัวกรองเพิ่มเติม${activeCnt?' ('+activeCnt+')':''}</span><span>${mFltOpen?'▲':'▼'}</span></button>
-  <div class="m-flt-panel ${mFltOpen?'open':''}">
-  <select onchange="flt.e=this.value;render()">${o([['','พนักงานทั้งหมด'],...E.map(e=>[e.id,e.name])],flt.e)}</select>
-  <select onchange="flt.s=this.value;render()">${o([['','ทุกสถานะ'],['รอเริ่ม','รอเริ่ม'],['กำลังดำเนินการ','กำลังดำเนินการ'],['เสร็จสิ้น','เสร็จสิ้น']],flt.s)}</select>
-  <select onchange="flt.p=this.value;render()">${o([['','ทุกความสำคัญ'],...PR.map((n,i)=>[i,n])],flt.p)}</select>
-  <select onchange="myId=this.value;render()">${o([['','📌 งานของฉัน (เลือกชื่อ)'],...E.map(e=>[e.id,e.name])],myId)}</select></div></div>
-  <div class="tw" style="margin-top:16px">
+  const actTotal=T.filter(t=>t.progress<100).length;
+  const doneTotal=T.filter(t=>t.progress>=100).length;
+  return `<div class="card" style="padding:14px 18px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div class="filter-pill-bar" style="margin-bottom:0">
+        <button type="button" class="f-pill ${flt.s===''?'active':''}" onclick="flt.s='';render()">📋 งานที่ต้องทำ (${actTotal})</button>
+        <button type="button" class="f-pill ${flt.s==='เสร็จสิ้น'?'active':''}" onclick="flt.s='เสร็จสิ้น';render()">✅ เสร็จสิ้นแล้ว (${doneTotal})</button>
+        <button type="button" class="f-pill ${flt.s==='ALL'?'active':''}" onclick="flt.s='ALL';render()">ทั้งหมด (${T.length})</button>
+      </div>
+      <small style="color:var(--mu);font-size:12px">${flt.s===''?'ซ่อนงานที่เสร็จสิ้น 100% อัตโนมัติ (ข้อมูลยังถูกเก็บไว้ครบ)':(flt.s==='เสร็จสิ้น'?'กำลังแสดงประวัติงานที่เสร็จสิ้นแล้ว':'แสดงงานทั้งหมดในระบบ')}</small>
+    </div>
+    <div class="tools" style="padding:12px"><input id="fq" placeholder="🔍 ค้นหางาน หรือ ผู้รับผิดชอบ..." value="${esc(flt.q)}">
+    <button type="button" class="m-flt-toggle" onclick="mFltOpen=!mFltOpen;render()"><span>🎛 ตัวกรองเพิ่มเติม${activeCnt?' ('+activeCnt+')':''}</span><span>${mFltOpen?'▲':'▼'}</span></button>
+    <div class="m-flt-panel ${mFltOpen?'open':''}">
+    <select onchange="flt.e=this.value;render()">${o([['','พนักงานทั้งหมด'],...E.map(e=>[e.id,e.name])],flt.e)}</select>
+    <select onchange="flt.s=this.value;render()">${o([['','งานที่ยังไม่เสร็จ (ซ่อนที่เสร็จแล้ว)'],['รอเริ่ม','รอเริ่ม'],['กำลังดำเนินการ','กำลังดำเนินการ'],['เสร็จสิ้น','เสร็จสิ้น (ดูประวัติย้อนหลัง)'],['ALL','แสดงทุกสถานะทั้งหมด']],flt.s)}</select>
+    <select onchange="flt.p=this.value;render()">${o([['','ทุกความสำคัญ'],...PR.map((n,i)=>[i,n])],flt.p)}</select>
+    <select onchange="myId=this.value;render()">${o([['','📌 งานของฉัน (เลือกชื่อ)'],...E.map(e=>[e.id,e.name])],myId)}</select></div></div>
+  </div>
+  <div class="tw" style="margin-top:4px">
     <div class="tcard"><table class="desktop-view"><thead><tr><th>ลำดับ</th><th style="text-align:left">รายละเอียดงาน</th><th>ผู้รับผิดชอบ</th><th class="sortable" onclick="toggleSort(sortT,'priority')">ความสำคัญ${sortArrow(sortT,'priority')}</th><th class="sortable" onclick="toggleSort(sortT,'deadline')">Deadline${sortArrow(sortT,'deadline')}</th><th>สถานะ</th><th>วันคงเหลือ</th><th class="sortable" onclick="toggleSort(sortT,'progress')">ความคืบหน้า${sortArrow(sortT,'progress')}</th><th>จัดการ</th></tr></thead><tbody id="tbody">${rows()}</tbody></table></div>
     <div class="mobile-view" id="m-cards">${renderMobileCards()}</div>
   </div>`;
@@ -1332,7 +1358,7 @@ function openProgress(id){
     const np=Math.round(+new FormData(e.target).get('progress'));
     await w(async()=>{
       await db.doc('tasks/'+id).update({progress:np,progressBy:head?'หัวหน้างาน':'พนักงาน'});
-      if(np>=100){launchConfetti();toast('🎉 ยินดีด้วย! งานเสร็จสมบูรณ์ 100% แล้ว')}else{toast('✅ อัปเดตความคืบหน้าเป็น '+np+'% แล้ว')}
+      if(np>=100){launchConfetti();toast('🎉 งานเสร็จ 100% แล้ว! ย้ายไปเก็บในแท็บ "เสร็จสิ้นแล้ว" เรียบร้อย')}else{toast('✅ อัปเดตความคืบหน้าเป็น '+np+'% แล้ว')}
       playBeep('success');document.getElementById('mod').classList.remove('on');
     });
   };
