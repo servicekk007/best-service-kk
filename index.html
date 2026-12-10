@@ -308,6 +308,37 @@ tbody tr:last-child td:last-child{border-bottom-right-radius:16px}
 .pill{font-weight:700;letter-spacing:0.1px}
 .ib{border-radius:9px;padding:6px 10px}
 
+
+/* --- Notes / Memo Board (v18) --- */
+.note-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.note-card{background:var(--card);border:1.5px solid var(--bd);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px -4px rgba(15,23,42,.06);transition:all .2s;position:relative}
+.note-card:hover{transform:translateY(-2px);border-color:var(--pri);box-shadow:0 8px 20px -4px rgba(99,102,241,.16)}
+.note-card.nc-yellow{background:color-mix(in srgb,#fef08a 32%,var(--card));border-color:color-mix(in srgb,#eab308 40%,var(--bd))}
+.note-card.nc-blue{background:color-mix(in srgb,#bfdbfe 30%,var(--card));border-color:color-mix(in srgb,#3b82f6 38%,var(--bd))}
+.note-card.nc-green{background:color-mix(in srgb,#bbf7d0 30%,var(--card));border-color:color-mix(in srgb,#10b981 38%,var(--bd))}
+.note-card.nc-pink{background:color-mix(in srgb,#fbcfe8 30%,var(--card));border-color:color-mix(in srgb,#ec4899 38%,var(--bd))}
+.note-card.nc-purple{background:color-mix(in srgb,#ddd6fe 32%,var(--card));border-color:color-mix(in srgb,#8b5cf6 40%,var(--bd))}
+.note-body{font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--tx);flex:1}
+.note-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--bd) 80%,transparent);font-size:11px;color:var(--mu)}
+.color-dots{display:flex;gap:8px;align-items:center}
+.cdot{width:24px;height:24px;border-radius:50%;border:2px solid var(--bd);cursor:pointer;transition:transform .15s}
+.cdot:hover{transform:scale(1.12)}
+.cdot.on{border-color:var(--tx);transform:scale(1.15);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--pri)}
+@media(max-width:820px){
+  .card.hd .tools{grid-template-columns:repeat(2,1fr)}
+}
+
+
+/* --- Checklist inside Notes (v19) --- */
+.note-chk-list{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.note-chk-item{display:flex;align-items:flex-start;gap:7px;font-size:12.5px;line-height:1.4;color:var(--tx)}
+.note-chk-item input[type="checkbox"]{width:16px;height:16px;margin-top:1px;flex:none;accent-color:var(--pri);cursor:pointer}
+.note-chk-item.done span{text-decoration:line-through;opacity:.6}
+.note-chk-editor{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--soft)}
+.note-chk-row{display:flex;align-items:center;gap:8px}
+.note-chk-row input[type="checkbox"]{width:18px;height:18px;flex:none;accent-color:var(--pri);cursor:pointer}
+.note-chk-row input[type="text"]{flex:1;padding:8px 12px;font-size:13px;border-radius:10px}
+
 </style></head><body>
 <aside>
  <div class="logo"><img src="logo.png" alt="Logo" onerror="this.style.display='none'"><div><b>BEST SERVICE KK</b></div></div>
@@ -318,7 +349,7 @@ tbody tr:last-child td:last-child{border-bottom-right-radius:16px}
 </aside>
 <main>
  <div class="card hd"><div><h1 id="ttl"></h1><p id="sub"></p></div>
-  <div class="tools"><button class="btn" id="dm">🌙 โหมด</button><button class="btn g" id="ex">⬇ ส่งออก CSV</button><button class="btn d" id="nt">＋ คีย์งานใหม่</button></div></div>
+  <div class="tools"><button class="btn" id="dm">🌙 โหมด</button><button class="btn" id="qnote" onclick="openQuickNoteBoard()" style="background:color-mix(in srgb,#f59e0b 14%,var(--card));color:#d97706;border-color:color-mix(in srgb,#f59e0b 35%,transparent)">📝 โน๊ตจดงาน <span id="qnote-cnt" style="font-weight:800"></span></button><button class="btn g" id="ex">⬇ ส่งออก CSV</button><button class="btn d" id="nt">＋ คีย์งานใหม่</button></div></div>
  <div id="v"></div>
 </main>
 <div class="mod" id="lm"><form id="lf"><h3 style="margin:0">เข้าสู่ระบบหัวหน้างาน</h3><label>อีเมล<input type="email" name="em" required autocomplete="username"></label><label>รหัสผ่าน<input type="password" name="pw" required autocomplete="current-password"></label><div id="le" style="color:var(--rd);font-size:12.5px"></div><div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('lm').classList.remove('on')">ยกเลิก</button><button class="btn d">เข้าสู่ระบบ</button></div></form></div>
@@ -337,7 +368,7 @@ const money=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFra
 const kfmt=v=>{v=num(v);const a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(2).replace(/\.?0+$/,'')+'M';if(a>=1e3)return (v/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,'')+'k';return String(Math.round(v))};
 const profitOf=x=>x.profit!=null&&x.profit!==''?num(x.profit):num(x.val)-num(x.cost);
 const pctW=(v,max)=>Math.max(0,Math.min(100,max>0?v/max*100:0));
-let T=[],PM=[],E=[],Contracts=[],Sales=[];
+let T=[],PM=[],E=[],Contracts=[],Sales=[],Notes=[];
 
 let ExcelSections=[
   {
@@ -399,14 +430,15 @@ const VIEWS={
   ov:['หน้าภาพรวมรายงาน (Overview Report)','ภาพรวม (Overview)'],
   tb:['ตารางงานทั้งหมด (Task List Table)','ตารางงาน'],
   pm:['หัวข้อ PM Maintenance','PM Maintenance'],
+  nt_page:['สมุดโน๊ตจดงาน & บันทึกช่วยจำ (Work Notes)','โน๊ตจดงาน'],
   cal:['ปฏิทินวางแผนงานรายเดือน (Monthly Planner)','ปฏิทินรายเดือน'],
   em:['รายชื่อพนักงานในแผนกและการมอบหมายงาน','พนักงานในแผนก'],
   ct:['บริหารจัดการสัญญาโครงการและรายได้','สัญญาโครงการ'],
   sl:['งานขายและติดตามใบเสนอราคา','งานขาย']
 };
-const IC={ov:'📊',tb:'☰',pm:'🔧',cal:'📅',em:'👥',ct:'💼',sl:'📈'};
-const SH={ov:'ภาพรวม',tb:'ตารางงาน',pm:'PM',cal:'ปฏิทิน',em:'พนักงาน',ct:'สัญญา',sl:'งานขาย'};
-const CNT={tb:()=>T.filter(t=>t.progress<100).length,pm:()=>PM.length,em:()=>E.length,ct:()=>Contracts.length,sl:()=>Sales.length};
+const IC={ov:'📊',tb:'☰',pm:'🔧',nt_page:'📝',cal:'📅',em:'👥',ct:'💼',sl:'📈'};
+const SH={ov:'ภาพรวม',tb:'ตารางงาน',pm:'PM',nt_page:'โน๊ต',cal:'ปฏิทิน',em:'พนักงาน',ct:'สัญญา',sl:'งานขาย'};
+const CNT={tb:()=>T.filter(t=>t.progress<100).length,pm:()=>PM.length,nt_page:()=>Notes.length,em:()=>E.length,ct:()=>Contracts.length,sl:()=>Sales.length};
 const showCnt=k=>CNT[k];
 
 function nav(){
@@ -435,15 +467,17 @@ function render(){
   $('#ttl').textContent=VIEWS[view][0];
   $('#sub').textContent=head?'👑 โหมดหัวหน้างาน: มีสิทธิ์เพิ่ม แก้ไข และลบข้อมูลทั้งหมดในระบบ':'👤 โหมดพนักงาน: จัดการหน้า PM Maintenance ได้เต็มที่ / หน้าอื่นดูและอัปเดต % งานได้';
   
-  const canNew=(view==='pm')||(head&&(view==='tb'||view==='em'));
+  const canNew=(view==='pm'||view==='nt_page')||(head&&(view==='tb'||view==='em'));
   $('#nt').classList.toggle('hide',!canNew||view==='ct'||view==='sl');
+  $('#nt').textContent=view==='nt_page'?'＋ เพิ่มโน๊ตใหม่':(view==='pm'?'＋ เพิ่มรายการ PM':'＋ คีย์งานใหม่');
+  const qnc=$('#qnote-cnt');if(qnc)qnc.textContent=Notes.length?'('+Notes.length+')':'';
 
   if(view==='ov'){
     if(!head&&(subView==='ov3'||subView==='ov4'||subView==='ov5'))subView='ov1';
     let tabs=[['ov1','1. หน้าภาพรวมรายงาน'],['ov2','2. Dashboard พนักงาน']];
     if(head)tabs=tabs.concat([['ov3','3. Dashboard สัญญาโครงการ'],['ov4','4. Dashboard งานขาย'],['ov5','5. ตารางสรุปยอดดำเนินการ']]);
     v.innerHTML=`<div class="tabs">${tabs.map(([k,l])=>`<button class="btn ${subView===k?'d':''}" onclick="subView='${k}';render()">${l}</button>`).join('')}</div>`+({ov1:overviewMain,ov2:dash,ov3:contractsDash,ov4:salesDash,ov5:opsDash}[subView])();
-  }else v.innerHTML=({tb,pm:pmView,cal,em,ct:contracts,sl:sales})[view]();
+  }else v.innerHTML=({tb,pm:pmView,nt_page:notesView,cal,em,ct:contracts,sl:sales})[view]();
 
   if(view==='tb'){const q=$('#fq');if(q)q.oninput=()=>{flt.q=q.value;const tbody=$('#tbody');if(tbody)tbody.innerHTML=rows();const mc=$('#m-cards');if(mc)mc.innerHTML=renderMobileCards()}}
   if(view==='pm'){const q=$('#pmq');if(q)q.oninput=()=>{pmFlt.q=q.value;const tbody=$('#pm-tbody');if(tbody)tbody.innerHTML=pmRows();const mc=$('#pm-m-cards');if(mc)mc.innerHTML=renderPMMobileCards()}}
@@ -1093,6 +1127,332 @@ function tb(){
   </div>`;
 }
 
+
+/* ---------- สมุดโน๊ตจดงาน (Notes & Quick Memo + Checklist) ---------- */
+try {
+  const _savedNotes = localStorage.getItem('BEST_KK_NOTES');
+  if (_savedNotes) {
+    const _parsedNotes = JSON.parse(_savedNotes);
+    if (Array.isArray(_parsedNotes)) Notes = _parsedNotes;
+  }
+} catch (_) {}
+
+let noteFlt = { q: '', tag: '' };
+let editN = null;
+let noteChkMode = localStorage.getItem('BEST_KK_NOTE_CHK_MODE') || 'bottom'; // 'normal' | 'bottom' | 'hide'
+
+function setNoteChkMode(mode) {
+  noteChkMode = mode;
+  try { localStorage.setItem('BEST_KK_NOTE_CHK_MODE', mode); } catch (_) {}
+  render();
+  if (pm.classList.contains('on')) openQuickNoteBoard();
+}
+
+function syncNotesLocal() {
+  try { localStorage.setItem('BEST_KK_NOTES', JSON.stringify(Notes)); } catch (_) {}
+}
+
+const NOTE_TAGS = ['ทั่วไป', 'นัดหมาย/หน้างาน', 'สั่งของ/อะไหล่', 'ด่วน/ติดตาม', 'ไอเดีย/ประชุม'];
+const NOTE_COLORS = [
+  ['default', 'ขาว', '#ffffff'],
+  ['yellow', 'เหลือง', '#fef08a'],
+  ['blue', 'ฟ้า', '#bfdbfe'],
+  ['green', 'เขียว', '#bbf7d0'],
+  ['pink', 'ชมพู', '#fbcfe8'],
+  ['purple', 'ม่วง', '#ddd6fe']
+];
+
+function filteredNotes() {
+  const q = noteFlt.q.trim().toLowerCase();
+  return [...Notes]
+    .filter(n => {
+      const chkTxt = (n.checklist || []).map(c => c.text).join(' ');
+      return (!noteFlt.tag || (n.tag || 'ทั่วไป') === noteFlt.tag) && (!q || [n.title, n.body, chkTxt, n.tag, n.author].join(' ').toLowerCase().includes(q));
+    })
+    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || b.created || '').localeCompare(a.updatedAt || a.created || ''));
+}
+
+async function toggleNoteCheckItem(noteId, origIdx) {
+  const n = Notes.find(x => x.id === noteId);
+  if (!n || !Array.isArray(n.checklist) || !n.checklist[origIdx]) return;
+  const nextChk = n.checklist.map((item, i) => i === origIdx ? { ...item, done: !item.done } : item);
+  const nowStr = TODAY + ' ' + new Date().toTimeString().slice(0, 5);
+  Notes = Notes.map(x => x.id === noteId ? { ...x, checklist: nextChk, updatedAt: nowStr } : x);
+  syncNotesLocal();
+  if (db) {
+    try { await db.doc('notes/' + noteId).update({ checklist: nextChk, updatedAt: nowStr }); } catch (_) {}
+  }
+  render();
+  if (pm.classList.contains('on')) openQuickNoteBoard();
+}
+
+function renderChkModeBar() {
+  const modes = [
+    ['bottom', '⬇️ ย้ายข้อที่เสร็จลงล่างสุด'],
+    ['hide', '🙈 ซ่อนข้อที่เสร็จแล้ว'],
+    ['normal', '📋 เรียงตามลำดับเดิม']
+  ];
+  return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+    <span style="font-size:12px;font-weight:700;color:var(--mu)">การแสดงผลเช็กลิสต์:</span>
+    ${modes.map(([k, lbl]) => `<button type="button" class="f-pill ${noteChkMode === k ? 'active' : ''}" style="padding:5px 11px;font-size:11.5px" onclick="setNoteChkMode('${k}')">${lbl}</button>`).join('')}
+  </div>`;
+}
+
+function renderNoteCards(items, compact = false) {
+  if (!items.length) return '<div class="card" style="text-align:center;color:var(--mu);padding:28px">ยังไม่มีโน๊ตจดงาน — กด <b>"＋ เพิ่มโน๊ตใหม่"</b> เพื่อเริ่มจดบันทึกได้เลย</div>';
+  return `<div class="note-grid">${items.map(n => {
+    const id = esc(n.id);
+    const colCls = n.color && n.color !== 'default' ? 'nc-' + esc(n.color) : '';
+    const promoteBtn = head ? `<button class="ib edt" title="ส่งเข้าตารางงานหลัก" onclick="event.stopPropagation();promoteNoteToTask('${id}')">📋 ส่งเข้าตารางงาน</button>` : '';
+
+    const rawChk = Array.isArray(n.checklist) ? n.checklist : [];
+    const indexedChk = rawChk
+      .map((c, origIdx) => ({ ...c, origIdx }))
+      .filter(c => (c.text || '').trim() !== '');
+
+    const doneCnt = indexedChk.filter(c => c.done).length;
+    let displayChk = indexedChk;
+    if (noteChkMode === 'bottom') {
+      displayChk = [...indexedChk.filter(c => !c.done), ...indexedChk.filter(c => c.done)];
+    } else if (noteChkMode === 'hide') {
+      displayChk = indexedChk.filter(c => !c.done);
+    }
+
+    const chkHtml = indexedChk.length ? `<div class="note-chk-list" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--mu)">
+        <span>☑️ เช็กลิสต์ (${doneCnt}/${indexedChk.length})</span>
+        ${noteChkMode === 'hide' && doneCnt > 0 ? `<span style="color:var(--gn)">ซ่อนที่เสร็จแล้ว ${doneCnt} ข้อ</span>` : ''}
+      </div>
+      ${displayChk.length
+        ? displayChk.map(c => `<label class="note-chk-item ${c.done ? 'done' : ''}">
+            <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleNoteCheckItem('${id}', ${c.origIdx})">
+            <span>${esc(c.text)}</span>
+          </label>`).join('')
+        : `<div style="font-size:12px;color:var(--gn);font-weight:600;padding:4px 0">🎉 ทำครบทุกข้อแล้ว (${doneCnt}/${indexedChk.length})</div>`}
+    </div>` : '';
+
+    return `<div class="note-card ${colCls}" onclick="openNote('${id}')" style="cursor:pointer">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="min-width:0">
+          ${n.pinned ? '<span title="ปักหมุด" style="margin-right:4px">📌</span>' : ''}<b style="font-size:14px">${esc(n.title || 'โน๊ตไม่มีหัวข้อ')}</b>
+        </div>
+        <span class="pill s-wait" style="padding:2px 8px;font-size:10.5px;flex-shrink:0">${esc(n.tag || 'ทั่วไป')}</span>
+      </div>
+      ${n.body ? `<div class="note-body">${esc(n.body)}</div>` : '<div style="flex:1"></div>'}
+      ${chkHtml}
+      <div class="note-foot">
+        <span>🕒 ${esc(n.updatedAt || n.created || TODAY)}${n.author ? ' • ' + esc(n.author) : ''}</span>
+        <span class="acts" onclick="event.stopPropagation()">
+          <button class="ib" title="${n.pinned ? 'เลิกปักหมุด' : 'ปักหมุดไว้บนสุด'}" onclick="togglePinNote('${id}')">${n.pinned ? '📌' : '📍'}</button>
+          ${!compact ? promoteBtn : ''}
+          <button class="ib del" title="ลบโน๊ต" onclick="delNote('${id}')">🗑</button>
+        </span>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function notesView() {
+  const items = filteredNotes();
+  return `<div class="card hd">
+    <div><b style="font-size:18px">📝 สมุดโน๊ตจดงาน & บันทึกช่วยจำ</b><p>จดบันทึกหน้างาน รายการสั่งของ เช็กลิสต์แบบติ๊กถูก หรือนัดหมายด่วน</p></div>
+    <button class="btn d" onclick="openNote()">＋ เพิ่มโน๊ตใหม่</button>
+  </div>
+  <div class="card" style="padding:12px 16px;background:var(--soft);display:flex;flex-direction:column;gap:10px">
+    <div class="filter-pill-bar" style="margin-bottom:0">
+      <button class="f-pill ${noteFlt.tag === '' ? 'active' : ''}" onclick="noteFlt.tag='';render()">ทั้งหมด (${Notes.length})</button>
+      ${NOTE_TAGS.map(t => `<button class="f-pill ${noteFlt.tag === t ? 'active' : ''}" onclick="noteFlt.tag='${esc(t)}';render()">${esc(t)}</button>`).join('')}
+    </div>
+    ${renderChkModeBar()}
+    <input id="nq" placeholder="🔍 ค้นหาหัวข้อโน๊ต, เนื้อหา, เช็กลิสต์, หรือผู้บันทึก..." value="${esc(noteFlt.q)}" oninput="noteFlt.q=this.value;render()">
+  </div>
+  ${renderNoteCards(items, false)}`;
+}
+
+function openQuickNoteBoard() {
+  const items = [...Notes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || b.created || '').localeCompare(a.updatedAt || a.created || ''));
+  $('#pb').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--bd);padding-bottom:10px">
+    <div><h3 style="margin:0;font-size:17px">📝 กระดานโน๊ตจดงานด่วน</h3><small style="color:var(--mu)">ติ๊กถูกเช็กลิสต์หรือจดบันทึกสั้นๆ ได้จากทุกหน้า</small></div>
+    <div style="display:flex;gap:6px">
+      <button class="btn d" onclick="pm.classList.remove('on');openNote()">＋ จดโน๊ตใหม่</button>
+      <button class="ib" onclick="pm.classList.remove('on')">✕</button>
+    </div>
+  </div>
+  <div style="background:var(--soft);padding:8px 12px;border-radius:12px;border:1px solid var(--bd)">${renderChkModeBar()}</div>
+  <div style="max-height:56vh;overflow-y:auto;padding:2px">${renderNoteCards(items, true)}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--bd)">
+    <small style="color:var(--mu)">รวมทั้งหมด ${Notes.length} โน๊ต</small>
+    <button class="btn" onclick="pm.classList.remove('on');view='nt_page';render()">📂 เปิดหน้าสมุดโน๊ตเต็มจอ ›</button>
+  </div>`;
+  pm.classList.add('on');
+}
+
+function addNoteCheckRow(text = '', done = false) {
+  const box = document.getElementById('note-chk-rows');
+  if (!box) return;
+  const row = document.createElement('div');
+  row.className = 'note-chk-row';
+  row.innerHTML = `<input type="checkbox" class="nchk-done" ${done ? 'checked' : ''} title="ติ๊กเมื่อเสร็จแล้ว">
+    <input type="text" class="nchk-txt" value="${esc(text)}" placeholder="พิมพ์รายการที่ต้องทำ เช่น ซื้อฟิลเตอร์ PRE..." style="${done ? 'text-decoration:line-through;opacity:.65' : ''}">
+    <button type="button" class="btn" style="padding:7px 10px;color:var(--rd)" onclick="this.closest('.note-chk-row').remove()" title="ลบรายการ">✕</button>`;
+  const chk = row.querySelector('.nchk-done');
+  const inp = row.querySelector('.nchk-txt');
+  chk.onchange = () => {
+    inp.style.textDecoration = chk.checked ? 'line-through' : '';
+    inp.style.opacity = chk.checked ? '.65' : '1';
+  };
+  box.appendChild(row);
+  if (inp && !text) inp.focus();
+}
+
+function sortNoteEditorRowsBottom() {
+  const box = document.getElementById('note-chk-rows');
+  if (!box) return;
+  const rows = [...box.querySelectorAll('.note-chk-row')];
+  const undone = rows.filter(r => !r.querySelector('.nchk-done')?.checked);
+  const done = rows.filter(r => r.querySelector('.nchk-done')?.checked);
+  [...undone, ...done].forEach(r => box.appendChild(r));
+  toast('⬇️ ย้ายรายการที่ติ๊กถูกแล้วลงด้านล่างสุดเรียบร้อย');
+}
+
+function openNote(id) {
+  editN = Notes.find(x => x.id === id) || null;
+  const n = editN || { title: '', body: '', checklist: [], tag: 'ทั่วไป', color: 'yellow', pinned: false, author: head ? 'หัวหน้างาน' : 'พนักงาน' };
+  const chkList = Array.isArray(n.checklist) ? n.checklist : [];
+
+  $('#f').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:10px">
+    <h3 style="margin:0;font-size:17px">${editN ? '✏️ แก้ไขโน๊ตจดงาน' : '📝 จดโน๊ตงานใหม่'}</h3>
+    <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px">
+      <input type="checkbox" name="pinned" ${n.pinned ? 'checked' : ''} style="width:16px;height:16px"> 📌 ปักหมุดไว้บนสุด
+    </label>
+  </div>
+  <div class="two">
+    <label>หัวข้อโน๊ต<input name="title" required placeholder="เช่น นัดเช็กหน้างาน รพ.อุดร / รายการซื้ออะไหล่..." value="${esc(n.title)}"></label>
+    <label>หมวดหมู่<select name="tag">${NOTE_TAGS.map(t => `<option value="${esc(t)}" ${n.tag === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+  </div>
+  <label>รายละเอียดที่จดบันทึก <small style="color:var(--mu);font-weight:400">(เว้นว่างได้หากเน้นใช้เช็กลิสต์)</small><textarea name="body" rows="3" placeholder="พิมพ์รายละเอียดงาน เบอร์ติดต่อ หรือบันทึกเพิ่มเติม...">${esc(n.body || '')}</textarea></label>
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+      <span style="font-size:13px;font-weight:700">☑️ รายการเช็กลิสต์แบบติ๊กถูก</span>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px" onclick="sortNoteEditorRowsBottom()" title="ย้ายข้อที่ติ๊กถูกแล้วลงล่างสุด">⬇️ เรียงข้อเสร็จลงล่าง</button>
+        <button type="button" class="btn" style="padding:5px 11px;font-size:12px" onclick="addNoteCheckRow('', false)">＋ เพิ่มช่องติ๊กถูก</button>
+      </div>
+    </div>
+    <div class="note-chk-editor" id="note-chk-rows"></div>
+  </div>
+  <div class="two">
+    <div>
+      <span style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">สีกระดาษโน๊ต</span>
+      <input type="hidden" name="color" id="note_color_val" value="${esc(n.color || 'yellow')}">
+      <div class="color-dots">
+        ${NOTE_COLORS.map(([k, label, hex]) => `<button type="button" class="cdot ${(n.color || 'yellow') === k ? 'on' : ''}" title="${label}" style="background:${hex}" onclick="document.getElementById('note_color_val').value='${k}';this.parentElement.querySelectorAll('.cdot').forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join('')}
+      </div>
+    </div>
+    <label>ผู้บันทึก<input name="author" placeholder="ชื่อผู้จดโน๊ต" value="${esc(n.author || '')}"></label>
+  </div>
+  <div class="tools" style="justify-content:flex-end;margin-top:6px">
+    ${editN && head ? `<button type="button" class="btn g" style="margin-right:auto" onclick="document.getElementById('mod').classList.remove('on');promoteNoteToTask('${esc(editN.id)}')">📋 ส่งเข้าตารางงาน</button>` : ''}
+    ${editN ? `<button type="button" class="btn" style="color:var(--rd);${head ? '' : 'margin-right:auto'}" onclick="document.getElementById('mod').classList.remove('on');delNote('${esc(editN.id)}')">🗑 ลบ</button>` : ''}
+    <button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button>
+    <button class="btn d">บันทึกโน๊ต</button>
+  </div>`;
+  document.getElementById('mod').classList.add('on');
+  if (chkList.length) {
+    const ordered = noteChkMode === 'bottom'
+      ? [...chkList.filter(c => !c.done), ...chkList.filter(c => c.done)]
+      : chkList;
+    ordered.forEach(c => addNoteCheckRow(c.text || '', !!c.done));
+  } else {
+    addNoteCheckRow('', false);
+  }
+
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const nowStr = TODAY + ' ' + new Date().toTimeString().slice(0, 5);
+    const checklist = [...document.querySelectorAll('#note-chk-rows .note-chk-row')].map(r => ({
+      text: (r.querySelector('.nchk-txt')?.value || '').trim(),
+      done: !!r.querySelector('.nchk-done')?.checked
+    })).filter(c => c.text !== '');
+
+    const bodyTxt = fd.get('body').trim();
+    if (!bodyTxt && !checklist.length) {
+      return alert('กรุณากรอกรายละเอียดโน๊ต หรือเพิ่มรายการเช็กลิสต์อย่างน้อย 1 ข้อ');
+    }
+
+    const data = {
+      title: fd.get('title').trim(),
+      body: bodyTxt,
+      checklist,
+      tag: fd.get('tag'),
+      color: fd.get('color') || 'yellow',
+      pinned: !!fd.get('pinned'),
+      author: fd.get('author').trim(),
+      created: editN ? (editN.created || TODAY) : TODAY,
+      updatedAt: nowStr
+    };
+    if (editN) {
+      Notes = Notes.map(x => x.id === editN.id ? { id: editN.id, ...data } : x);
+    } else {
+      const nid = uid();
+      Notes = [{ id: nid, ...data }, ...Notes];
+      editN = { id: nid };
+    }
+    syncNotesLocal();
+    if (db) {
+      try {
+        await db.doc('notes/' + editN.id).set(data, { merge: true });
+      } catch (err) { console.warn('Notes Firestore sync fallback:', err); }
+    }
+    toast('✅ บันทึกโน๊ตและเช็กลิสต์เรียบร้อยแล้ว');
+    playBeep('success');
+    document.getElementById('mod').classList.remove('on');
+    render();
+  };
+}
+
+async function togglePinNote(id) {
+  const n = Notes.find(x => x.id === id);
+  if (!n) return;
+  const pinned = !n.pinned;
+  Notes = Notes.map(x => x.id === id ? { ...x, pinned } : x);
+  syncNotesLocal();
+  if (db) {
+    try { await db.doc('notes/' + id).update({ pinned }); } catch (_) {}
+  }
+  toast(pinned ? '📌 ปักหมุดโน๊ตไว้บนสุดแล้ว' : 'เลิกปักหมุดแล้ว');
+  render();
+  if (pm.classList.contains('on')) openQuickNoteBoard();
+}
+
+async function delNote(id) {
+  if (!confirm('ลบโน๊ตนี้?')) return;
+  Notes = Notes.filter(x => x.id !== id);
+  syncNotesLocal();
+  if (db) {
+    try { await db.doc('notes/' + id).delete(); } catch (_) {}
+  }
+  toast('🗑 ลบโน๊ตแล้ว');
+  playBeep('error');
+  render();
+  if (pm.classList.contains('on')) openQuickNoteBoard();
+}
+
+function promoteNoteToTask(id) {
+  if (!head) return;
+  const n = Notes.find(x => x.id === id);
+  if (!n) return;
+  openT();
+  setTimeout(() => {
+    const ti = $('#f input[name="title"]');
+    const ni = $('#f input[name="note"]');
+    const chkSummary = (n.checklist || []).map(c => (c.done ? '[✓] ' : '[ ] ') + c.text).join(', ');
+    if (ti) ti.value = n.title || '';
+    if (ni) ni.value = [n.body, chkSummary].filter(Boolean).join(' | ').replace(/\s+/g, ' ').slice(0, 180);
+  }, 10);
+}
+
 /* ---------- หน้า PM Maintenance ---------- */
 const PM_FILTER_TYPES = [
   'PRE (24"x24"x2")', 'PRE (24"x12"x2")',
@@ -1460,6 +1820,7 @@ const delE=id=>head&&confirm('ลบพนักงานคนนี้?')&&w(a
 
 $('#nt').onclick=()=> {
   if(view==='pm') openPM();
+  else if(view==='nt_page') openNote();
   else if(view==='ct') openC();
   else if(view==='sl') openS();
   else openT();
@@ -1485,6 +1846,7 @@ function watchAll(){
   const err=e=>console.error(e);
   unsubs.push(db.collection('tasks').onSnapshot(x=>{T=x.docs.map(normT);render()},err));
   unsubs.push(db.collection('pm_tasks').onSnapshot(x=>{PM=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
+  unsubs.push(db.collection('notes').onSnapshot(x=>{Notes=x.docs.map(k=>({id:k.id,...k.data()}));syncNotesLocal();render()},err));
   unsubs.push(db.collection('employees').onSnapshot(x=>{E=x.docs.map(k=>({id:k.id,name:'',role:'',...k.data()}));render()},err));
   unsubs.push(db.collection('contracts').onSnapshot(x=>{Contracts=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
   unsubs.push(db.collection('sales').onSnapshot(x=>{Sales=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
