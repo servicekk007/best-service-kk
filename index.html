@@ -1186,6 +1186,25 @@ async function toggleNoteCheckItem(noteId, origIdx) {
   if (pm.classList.contains('on')) openQuickNoteBoard();
 }
 
+async function clearCompletedNoteChecks(noteId) {
+  const n = Notes.find(x => x.id === noteId);
+  if (!n || !Array.isArray(n.checklist)) return;
+  const doneCnt = n.checklist.filter(c => c.done && (c.text || '').trim() !== '').length;
+  if (!doneCnt) return;
+  if (!confirm(`ล้างรายการเช็กลิสต์ที่ติ๊กถูกแล้วทั้งหมด ${doneCnt} ข้อออกจากโน๊ตนี้?`)) return;
+  const nextChk = n.checklist.filter(item => !item.done);
+  const nowStr = TODAY + ' ' + new Date().toTimeString().slice(0, 5);
+  Notes = Notes.map(x => x.id === noteId ? { ...x, checklist: nextChk, updatedAt: nowStr } : x);
+  syncNotesLocal();
+  if (db) {
+    try { await db.doc('notes/' + noteId).update({ checklist: nextChk, updatedAt: nowStr }); } catch (_) {}
+  }
+  toast(`🧹 ล้างรายการที่ติ๊กถูกแล้ว ${doneCnt} ข้อเรียบร้อย`);
+  playBeep('success');
+  render();
+  if (pm.classList.contains('on')) openQuickNoteBoard();
+}
+
 function renderChkModeBar() {
   const modes = [
     ['bottom', '⬇️ ย้ายข้อที่เสร็จลงล่างสุด'],
@@ -1219,9 +1238,12 @@ function renderNoteCards(items, compact = false) {
     }
 
     const chkHtml = indexedChk.length ? `<div class="note-chk-list" onclick="event.stopPropagation()">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--mu)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--mu)">
         <span>☑️ เช็กลิสต์ (${doneCnt}/${indexedChk.length})</span>
-        ${noteChkMode === 'hide' && doneCnt > 0 ? `<span style="color:var(--gn)">ซ่อนที่เสร็จแล้ว ${doneCnt} ข้อ</span>` : ''}
+        <div style="display:flex;align-items:center;gap:6px">
+          ${noteChkMode === 'hide' && doneCnt > 0 ? `<span style="color:var(--gn)">ซ่อน ${doneCnt} ข้อ</span>` : ''}
+          ${doneCnt > 0 ? `<button type="button" class="clr-date" style="color:var(--rd);border-color:color-mix(in srgb,var(--rd) 30%,var(--bd))" title="ลบรายการที่ติ๊กถูกแล้วทั้งหมดออกจากโน๊ตนี้" onclick="clearCompletedNoteChecks('${id}')">🧹 ล้างที่ติ๊กแล้ว (${doneCnt})</button>` : ''}
+        </div>
       </div>
       ${displayChk.length
         ? displayChk.map(c => `<label class="note-chk-item ${c.done ? 'done' : ''}">
@@ -1315,6 +1337,15 @@ function sortNoteEditorRowsBottom() {
   toast('⬇️ ย้ายรายการที่ติ๊กถูกแล้วลงด้านล่างสุดเรียบร้อย');
 }
 
+function clearNoteEditorCheckedRows() {
+  const box = document.getElementById('note-chk-rows');
+  if (!box) return;
+  const doneRows = [...box.querySelectorAll('.note-chk-row')].filter(r => r.querySelector('.nchk-done')?.checked);
+  if (!doneRows.length) return toast('ไม่มีรายการที่ติ๊กถูกในโน๊ตนี้');
+  doneRows.forEach(r => r.remove());
+  toast(`🧹 ล้างรายการที่ติ๊กถูกแล้ว ${doneRows.length} ข้อ (กดบันทึกโน๊ตเพื่อยืนยัน)`);
+}
+
 function openNote(id) {
   editN = Notes.find(x => x.id === id) || null;
   const n = editN || { title: '', body: '', checklist: [], tag: 'ทั่วไป', color: 'yellow', pinned: false, author: head ? 'หัวหน้างาน' : 'พนักงาน' };
@@ -1334,7 +1365,8 @@ function openNote(id) {
   <div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
       <span style="font-size:13px;font-weight:700">☑️ รายการเช็กลิสต์แบบติ๊กถูก</span>
-      <div style="display:flex;gap:6px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;color:var(--rd)" onclick="clearNoteEditorCheckedRows()" title="ลบรายการที่ติ๊กถูกออกทั้งหมด">🧹 ล้างที่ติ๊กแล้ว</button>
         <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px" onclick="sortNoteEditorRowsBottom()" title="ย้ายข้อที่ติ๊กถูกแล้วลงล่างสุด">⬇️ เรียงข้อเสร็จลงล่าง</button>
         <button type="button" class="btn" style="padding:5px 11px;font-size:12px" onclick="addNoteCheckRow('', false)">＋ เพิ่มช่องติ๊กถูก</button>
       </div>
