@@ -339,6 +339,196 @@ tbody tr:last-child td:last-child{border-bottom-right-radius:16px}
 .note-chk-row input[type="checkbox"]{width:18px;height:18px;flex:none;accent-color:var(--pri);cursor:pointer}
 .note-chk-row input[type="text"]{flex:1;padding:8px 12px;font-size:13px;border-radius:10px}
 
+
+/* --- Micro-Interactions & Animations (v22) --- */
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes checkPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28) rotate(-6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes floatBadge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes shimmerSweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+.card, .note-card, .m-card {
+  animation: cardEnter .32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.note-grid .note-card:nth-child(2), .mobile-view .m-card:nth-child(2) { animation-delay: .04s; }
+.note-grid .note-card:nth-child(3), .mobile-view .m-card:nth-child(3) { animation-delay: .08s; }
+.note-grid .note-card:nth-child(4), .mobile-view .m-card:nth-child(4) { animation-delay: .12s; }
+
+.btn.d, #qnote {
+  position: relative;
+  overflow: hidden;
+}
+.btn.d::after, #qnote::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 45%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.26), transparent);
+  transform: translateX(-130%) skewX(-18deg);
+  pointer-events: none;
+}
+.btn.d:hover::after, #qnote:hover::after {
+  animation: shimmerSweep .7s ease;
+}
+
+.note-chk-item input[type="checkbox"]:checked,
+.note-chk-row input[type="checkbox"]:checked {
+  animation: checkPop .28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.note-chk-item span {
+  transition: color .22s ease, opacity .22s ease, transform .22s ease;
+}
+.note-chk-item.done span {
+  transform: translateX(2px);
+}
+
+.note-pending-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #b45309;
+  background: color-mix(in srgb, var(--yw) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--yw) 45%, transparent);
+  animation: floatBadge 2.4s ease-in-out infinite;
+}
+:root[data-theme=dark] .note-pending-pill {
+  color: #fde68a;
+}
+
+.bar i {
+  transition: width .55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media(max-width:820px){
+  .m-card {
+    border-left-width: 4px;
+  }
+  .m-card.mc-p0 { border-left-color: var(--gn); }
+  .m-card.mc-p1 { border-left-color: var(--bl); }
+  .m-card.mc-p2 { border-left-color: var(--yw); }
+  .m-card.mc-p3 { border-left-color: var(--rd); }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* --- All-Page Visual Polish & Animations (v23) --- */
+@keyframes tabPop {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pieSpinIn {
+  from { opacity: 0; transform: rotate(-35deg) scale(0.9); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes growUpBar {
+  from { transform: scaleY(0.15); opacity: 0.4; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes growWidthBar {
+  from { transform: scaleX(0); opacity: 0.5; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@keyframes softGlow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pri) 0%, transparent); }
+  50% { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--pri) 22%, transparent); }
+}
+
+#v > * {
+  animation: tabPop .28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mod.on form, .mod.on .pbox {
+  animation: modalPop .24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pie-chart {
+  animation: pieSpinIn .6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hb-track i {
+  transform-origin: left center;
+  animation: growWidthBar .65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.st .num {
+  transition: transform .22s ease, color .22s ease;
+}
+.st:hover .num {
+  transform: scale(1.03);
+}
+
+.pc {
+  transition: transform .22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .22s ease, border-color .22s ease;
+}
+.pc:hover {
+  animation: softGlow 2s ease-in-out infinite;
+}
+
+.cal .d {
+  transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+.cal .d.c:hover {
+  transform: translateY(-3px) scale(1.015);
+}
+.cal .d.t {
+  animation: softGlow 2.4s ease-in-out infinite;
+}
+
+.ychip {
+  transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease, background .2s ease, border-color .2s ease;
+}
+.ychip:active {
+  transform: scale(0.96);
+}
+
+.f-pill, .btn, .ib {
+  transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+}
+.btn:active, .ib:active, .f-pill:active {
+  transform: scale(0.96);
+}
+
+tbody tr {
+  transition: background .18s ease, transform .18s ease;
+}
+tbody tr:hover {
+  transform: translateX(2px);
+}
+
+@media(prefers-reduced-motion:reduce){
+  #v > *, .mod.on form, .mod.on .pbox, .pie-chart, .hb-track i, .pc, .cal .d {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
 </style></head><body>
 <aside>
  <div class="logo"><img src="logo.png" alt="Logo" onerror="this.style.display='none'"><div><b>BEST SERVICE KK</b></div></div>
@@ -506,7 +696,7 @@ function overviewMain(){
         ${years.length?`<div style="display:flex;align-items:flex-end;gap:12px;height:150px;padding-top:20px;border-bottom:1px solid var(--bd)">
           ${years.slice(-10).map(y=>{const v=yv(y);return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end" title="ปี ${y}: ${money(v)} บาท">
             <span style="font-size:10px;color:var(--mu);margin-bottom:4px">${kfmt(v)}</span>
-            <div style="width:100%;max-width:40px;height:${Math.max(pctW(v,maxY),4)}%;background:var(--pri);border-radius:6px 6px 0 0"></div>
+            <div style="width:100%;max-width:40px;height:${Math.max(pctW(v,maxY),4)}%;background:linear-gradient(180deg,var(--pri),var(--in));border-radius:8px 8px 0 0;transform-origin:bottom;animation:growUpBar .65s cubic-bezier(0.22,1,0.36,1) both"></div>
             <span style="font-size:11px;font-weight:600;margin-top:6px">ปี ${y}</span></div>`}).join('')}
         </div>`:'<p style="color:var(--mu);font-size:13px;text-align:center;padding:40px 0">ยังไม่มีข้อมูลยอดขายรายปี</p>'}
       </div></div>`;
@@ -1060,7 +1250,7 @@ function renderMobileCards(){
     const act=head
       ?`<button class="ib" onclick="event.stopPropagation();openProgress('${id}')">📊 อัปเดต</button><button class="ib" onclick="event.stopPropagation();openT('${id}')">✎ แก้ไข</button>`
       :`<button class="ib" onclick="event.stopPropagation();openProgress('${id}')">📊 อัปเดต %</button>`;
-    return `<div class="m-card" onclick="showT('${id}')">
+    return `<div class="m-card mc-p${t.priority}" onclick="showT('${id}')">
       <div class="m-card-top"><div style="min-width:0"><span style="font-size:10px;color:var(--mu)">#${i+1}</span> <b style="font-size:12.5px">${esc(t.title)}</b>${t.note?`<div style="font-size:11.5px;color:var(--pri);margin-top:2px">💬 ${esc(t.note)}</div>`:''}</div><span class="pill p${t.priority}" style="padding:2px 8px;font-size:10px">${PR[t.priority]}</span></div>
       <div class="m-card-body">
         <div class="m-split-2">
@@ -1186,12 +1376,32 @@ async function toggleNoteCheckItem(noteId, origIdx) {
   if (pm.classList.contains('on')) openQuickNoteBoard();
 }
 
+
+let lastClearedNoteChk = null;
+
+async function undoClearNoteChecks() {
+  if (!lastClearedNoteChk) return;
+  const { noteId, prevChecklist } = lastClearedNoteChk;
+  lastClearedNoteChk = null;
+  const nowStr = TODAY + ' ' + new Date().toTimeString().slice(0, 5);
+  Notes = Notes.map(x => x.id === noteId ? { ...x, checklist: prevChecklist, updatedAt: nowStr } : x);
+  syncNotesLocal();
+  if (db) {
+    try { await db.doc('notes/' + noteId).update({ checklist: prevChecklist, updatedAt: nowStr }); } catch (_) {}
+  }
+  toast('↩️ กู้คืนรายการเช็กลิสต์ที่ล้างไปแล้วเรียบร้อย');
+  playBeep('success');
+  render();
+  if (pm.classList.contains('on')) openQuickNoteBoard();
+}
+
 async function clearCompletedNoteChecks(noteId) {
   const n = Notes.find(x => x.id === noteId);
   if (!n || !Array.isArray(n.checklist)) return;
   const doneCnt = n.checklist.filter(c => c.done && (c.text || '').trim() !== '').length;
   if (!doneCnt) return;
   if (!confirm(`ล้างรายการเช็กลิสต์ที่ติ๊กถูกแล้วทั้งหมด ${doneCnt} ข้อออกจากโน๊ตนี้?`)) return;
+  lastClearedNoteChk = { noteId, prevChecklist: JSON.parse(JSON.stringify(n.checklist)) };
   const nextChk = n.checklist.filter(item => !item.done);
   const nowStr = TODAY + ' ' + new Date().toTimeString().slice(0, 5);
   Notes = Notes.map(x => x.id === noteId ? { ...x, checklist: nextChk, updatedAt: nowStr } : x);
@@ -1199,7 +1409,7 @@ async function clearCompletedNoteChecks(noteId) {
   if (db) {
     try { await db.doc('notes/' + noteId).update({ checklist: nextChk, updatedAt: nowStr }); } catch (_) {}
   }
-  toast(`🧹 ล้างรายการที่ติ๊กถูกแล้ว ${doneCnt} ข้อเรียบร้อย`);
+  toast(`🧹 ล้างแล้ว ${doneCnt} ข้อ — กดปุ่ม "↩️ กู้คืน" ได้ที่นี่`, { label: '↩️ กู้คืน', fn: undoClearNoteChecks });
   playBeep('success');
   render();
   if (pm.classList.contains('on')) openQuickNoteBoard();
@@ -1258,7 +1468,10 @@ function renderNoteCards(items, compact = false) {
         <div style="min-width:0">
           ${n.pinned ? '<span title="ปักหมุด" style="margin-right:4px">📌</span>' : ''}<b style="font-size:14px">${esc(n.title || 'โน๊ตไม่มีหัวข้อ')}</b>
         </div>
-        <span class="pill s-wait" style="padding:2px 8px;font-size:10.5px;flex-shrink:0">${esc(n.tag || 'ทั่วไป')}</span>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+          ${indexedChk.length && (indexedChk.length - doneCnt) > 0 ? `<span class="note-pending-pill">⏳ ค้าง ${indexedChk.length - doneCnt}</span>` : (indexedChk.length && doneCnt === indexedChk.length ? `<span class="pill s-done" style="padding:2px 7px;font-size:10px">✓ ครบแล้ว</span>` : '')}
+          <span class="pill s-wait" style="padding:2px 8px;font-size:10.5px">${esc(n.tag || 'ทั่วไป')}</span>
+        </div>
       </div>
       ${n.body ? `<div class="note-body">${esc(n.body)}</div>` : '<div style="flex:1"></div>'}
       ${chkHtml}
@@ -1710,7 +1923,7 @@ function openE(id){
   };
 }
 
-let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+let tt;function toast(m,act){const e=$('#toast');e.innerHTML='';const sp=document.createElement('span');sp.textContent=m;e.appendChild(sp);if(act&&act.label&&typeof act.fn==='function'){e.style.pointerEvents='auto';e.style.display='inline-flex';e.style.alignItems='center';e.style.gap='10px';const b=document.createElement('button');b.type='button';b.textContent=act.label;b.style.cssText='border:0;border-radius:99px;padding:4px 11px;font:700 12px Sarabun,sans-serif;background:#fff;color:var(--dk);cursor:pointer';b.onclick=()=>{e.classList.remove('on');e.style.pointerEvents='none';act.fn()};e.appendChild(b)}else{e.style.pointerEvents='none';e.style.display='block'}e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{e.classList.remove('on');e.style.pointerEvents='none'},act?4500:2600)}
 
 document.querySelectorAll('.mod').forEach(m=>m.addEventListener('click',e=>{
   if(e.target===m){m.classList.remove('on');if(m.id==='mod')$('#f').onsubmit=mainFormSubmit}
