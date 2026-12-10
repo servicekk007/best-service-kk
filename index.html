@@ -342,17 +342,17 @@ tbody tr:last-child td:last-child{border-bottom-right-radius:16px}
 
 /* --- Micro-Interactions & Animations (v22) --- */
 @keyframes cardEnter {
-  from { opacity: 0; transform: translateY(10px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes checkPop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.28) rotate(-6deg); }
-  100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
 }
 @keyframes floatBadge {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
 }
 @keyframes shimmerSweep {
   0% { transform: translateX(-120%) skewX(-18deg); }
@@ -434,92 +434,80 @@ tbody tr:last-child td:last-child{border-bottom-right-radius:16px}
 }
 
 
-/* --- All-Page Visual Polish & Animations (v23) --- */
+/* --- All-Page Soft & Gentle Animations (v24) --- */
 @keyframes tabPop {
-  from { opacity: 0; transform: translateY(6px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes modalPop {
-  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes pieSpinIn {
-  from { opacity: 0; transform: rotate(-35deg) scale(0.9); }
-  to { opacity: 1; transform: rotate(0deg) scale(1); }
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
 @keyframes growUpBar {
-  from { transform: scaleY(0.15); opacity: 0.4; }
+  from { transform: scaleY(0.65); opacity: 0.7; }
   to { transform: scaleY(1); opacity: 1; }
 }
 @keyframes growWidthBar {
-  from { transform: scaleX(0); opacity: 0.5; }
+  from { transform: scaleX(0.45); opacity: 0.7; }
   to { transform: scaleX(1); opacity: 1; }
-}
-@keyframes softGlow {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pri) 0%, transparent); }
-  50% { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--pri) 22%, transparent); }
 }
 
 #v > * {
-  animation: tabPop .28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tabPop .34s cubic-bezier(0.25, 0.8, 0.25, 1) both;
 }
 
 .mod.on form, .mod.on .pbox {
-  animation: modalPop .24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modalPop .28s cubic-bezier(0.25, 0.8, 0.25, 1) both;
 }
 
 .pie-chart {
-  animation: pieSpinIn .6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pieSpinIn .48s cubic-bezier(0.25, 0.8, 0.25, 1) both;
 }
 
 .hb-track i {
   transform-origin: left center;
-  animation: growWidthBar .65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: growWidthBar .52s cubic-bezier(0.25, 0.8, 0.25, 1) both;
 }
 
 .st .num {
-  transition: transform .22s ease, color .22s ease;
-}
-.st:hover .num {
-  transform: scale(1.03);
+  transition: color .25s ease;
 }
 
 .pc {
-  transition: transform .22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .22s ease, border-color .22s ease;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 .pc:hover {
-  animation: softGlow 2s ease-in-out infinite;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--pri) 12%, transparent);
 }
 
 .cal .d {
-  transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease, border-color .2s ease, background .2s ease;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background .22s ease;
 }
 .cal .d.c:hover {
-  transform: translateY(-3px) scale(1.015);
-}
-.cal .d.t {
-  animation: softGlow 2.4s ease-in-out infinite;
+  transform: translateY(-1px);
 }
 
 .ychip {
-  transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease, background .2s ease, border-color .2s ease;
+  transition: transform .22s ease, box-shadow .22s ease, background .22s ease, border-color .22s ease;
 }
 .ychip:active {
-  transform: scale(0.96);
+  transform: scale(0.985);
 }
 
 .f-pill, .btn, .ib {
-  transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+  transition: transform .2s ease, box-shadow .22s ease, background .22s ease, border-color .22s ease, color .22s ease;
 }
 .btn:active, .ib:active, .f-pill:active {
-  transform: scale(0.96);
+  transform: scale(0.985);
 }
 
 tbody tr {
-  transition: background .18s ease, transform .18s ease;
-}
-tbody tr:hover {
-  transform: translateX(2px);
+  transition: background .2s ease;
 }
 
 @media(prefers-reduced-motion:reduce){
