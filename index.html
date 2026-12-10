@@ -1008,7 +1008,7 @@ function list(){
   const arr=T.filter(t=>{
     const st=status(t);
     const matchStatus=flt.s===''?(st!=='เสร็จสิ้น'):(flt.s==='ALL'?true:(st===flt.s));
-    return (!q||(t.title+' '+(t.code||'')+' '+t.assignees.map(nm).join(' ')).toLowerCase().includes(q))&&(!flt.e||t.assignees.includes(flt.e))&&matchStatus&&(flt.p===''||t.priority===+flt.p)&&(!myId||t.assignees.includes(myId));
+    return (!q||(t.title+' '+(t.note||'')+' '+(t.code||'')+' '+t.assignees.map(nm).join(' ')).toLowerCase().includes(q))&&(!flt.e||t.assignees.includes(flt.e))&&matchStatus&&(flt.p===''||t.priority===+flt.p)&&(!myId||t.assignees.includes(myId));
   });
   return arr.sort((a,b)=>{
     if(sortT.k==='priority')return (a.priority-b.priority)*sortT.d;
@@ -1027,7 +1027,7 @@ function renderMobileCards(){
       ?`<button class="ib" onclick="event.stopPropagation();openProgress('${id}')">📊 อัปเดต</button><button class="ib" onclick="event.stopPropagation();openT('${id}')">✎ แก้ไข</button>`
       :`<button class="ib" onclick="event.stopPropagation();openProgress('${id}')">📊 อัปเดต %</button>`;
     return `<div class="m-card" onclick="showT('${id}')">
-      <div class="m-card-top"><div><span style="font-size:10px;color:var(--mu)">#${i+1}</span> <b style="font-size:12.5px">${esc(t.title)}</b></div><span class="pill p${t.priority}" style="padding:2px 8px;font-size:10px">${PR[t.priority]}</span></div>
+      <div class="m-card-top"><div style="min-width:0"><span style="font-size:10px;color:var(--mu)">#${i+1}</span> <b style="font-size:12.5px">${esc(t.title)}</b>${t.note?`<div style="font-size:11.5px;color:var(--pri);margin-top:2px">💬 ${esc(t.note)}</div>`:''}</div><span class="pill p${t.priority}" style="padding:2px 8px;font-size:10px">${PR[t.priority]}</span></div>
       <div class="m-card-body">
         <div class="m-split-2">
           <div>👤 <b>${t.assignees.map(a=>esc(nm(a))).join(', ')||'-'}</b></div>
@@ -1053,7 +1053,7 @@ function rows(){
       :`<button class="ib upd" onclick="event.stopPropagation();openProgress('${id}')">📊 อัปเดต %</button>`;
     return `<tr onclick="showT('${id}')" style="cursor:pointer">
     <td>${i+1}</td>
-    <td class="l"><b>${esc(t.title)}</b></td>
+    <td class="l"><b>${esc(t.title)}</b>${t.note?`<br><small style="color:var(--pri)">💬 หมายเหตุ: ${esc(t.note)}</small>`:''}</td>
     <td><div class="assignee-chip-container">${t.assignees.map(a=>`<span class="assignee-chip">${esc(nm(a))}</span>`).join('')}</div></td>
     <td><span class="pill p${t.priority}">${PR[t.priority]}</span></td>
     <td style="white-space:nowrap"><b>${esc(t.deadline||'ไม่ระบุ')}</b></td>
@@ -1329,7 +1329,7 @@ function showT(id){
   const by=t.progressBy?`<div class="row"><span>อัปเดตล่าสุดโดย</span><span>${esc(t.progressBy)}</span></div>`:'';
   $('#pb').innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px"><h3 style="margin:0 0 4px">${esc(t.title)}</h3><button class="ib" onclick="pm.classList.remove('on')">✕</button></div>
   <div><span class="pill p${t.priority}">${PR[t.priority]}</span> <span class="pill ${sc(status(t))}">${status(t)}</span> <span class="pill ${l.c}">${l.x}</span></div>
-  <div><div class="row"><span>ผู้รับผิดชอบ</span><span>${t.assignees.map(a=>esc(nm(a))).join(', ')||'-'}</span></div><div class="row"><span>ระยะเวลา</span><span>${(t.start||t.end)?`${esc(t.start||'ไม่ระบุ')} → ${esc(t.end||'ไม่ระบุ')}`:'ไม่ระบุ'}</span></div><div class="row"><span>Deadline</span><b>${esc(t.deadline||'ไม่ระบุ')}</b></div>${by}</div>
+  <div><div class="row"><span>ผู้รับผิดชอบ</span><span>${t.assignees.map(a=>esc(nm(a))).join(', ')||'-'}</span></div><div class="row"><span>ระยะเวลา</span><span>${(t.start||t.end)?`${esc(t.start||'ไม่ระบุ')} → ${esc(t.end||'ไม่ระบุ')}`:'ไม่ระบุ'}</span></div><div class="row"><span>Deadline</span><b>${esc(t.deadline||'ไม่ระบุ')}</b></div>${t.note?`<div class="row"><span>หมายเหตุ</span><span style="color:var(--pri);font-weight:600;text-align:right">${esc(t.note)}</span></div>`:''}${by}</div>
   <div><div style="margin-bottom:6px;font-weight:600">ความคืบหน้า ${t.progress}%</div><div class="bar"><i style="width:${t.progress}%"></i></div></div>
   <div class="tools" style="justify-content:space-between">
     <button class="btn g" onclick="openProgress('${esc(t.id)}')">📊 อัปเดตความคืบหน้า</button>
@@ -1351,13 +1351,16 @@ function openProgress(id){
     <input type="range" id="prange2" name="progress" min="0" max="100" step="5" value="${t.progress}" oninput="pv2.textContent=this.value" style="padding:0;accent-color:var(--pri)">
     <div class="qprog-bar">${[0,25,50,75,100].map(v=>`<button type="button" class="qprog-btn" onclick="prange2.value=${v};pv2.textContent=${v}">${v}%</button>`).join('')}</div>
   </div>
+  <label>หมายเหตุ <small style="color:var(--mu);font-weight:400">(บันทึกเพิ่มเติม / ระบุปัญหา / รายละเอียดหน้างาน)</small><input name="note" placeholder="ระบุหมายเหตุ (ถ้ามี)..." value="${esc(t.note||'')}"></label>
   <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button><button class="btn d">บันทึกความคืบหน้า</button></div>`;
   document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async e=>{
     e.preventDefault();
-    const np=Math.round(+new FormData(e.target).get('progress'));
+    const fd=new FormData(e.target);
+    const np=Math.round(+fd.get('progress'));
+    const note=(fd.get('note')||'').trim();
     await w(async()=>{
-      await db.doc('tasks/'+id).update({progress:np,progressBy:head?'หัวหน้างาน':'พนักงาน'});
+      await db.doc('tasks/'+id).update({progress:np,note,progressBy:head?'หัวหน้างาน':'พนักงาน'});
       if(np>=100){launchConfetti();toast('🎉 งานเสร็จ 100% แล้ว! ย้ายไปเก็บในแท็บ "เสร็จสิ้นแล้ว" เรียบร้อย')}else{toast('✅ อัปเดตความคืบหน้าเป็น '+np+'% แล้ว')}
       playBeep('success');document.getElementById('mod').classList.remove('on');
     });
@@ -1379,7 +1382,7 @@ function openT(id,date){
   if(!head)return;
   if(!E.length)return alert('กรุณาเพิ่มพนักงานก่อน');
   edit=T.find(t=>t.id===id)||null;
-  const D=date||'',t=edit||{title:'',assignees:[],priority:0,deadline:D,start:D,end:D,progress:0};
+  const D=date||'',t=edit||{title:'',note:'',assignees:[],priority:0,deadline:D,start:D,end:D,progress:0};
   
   const staffChips=E.map(e=>{
     const checked=t.assignees.includes(e.id)?'checked':'';
@@ -1395,6 +1398,7 @@ function openT(id,date){
     ${edit?`<span class="pill s-wait">${esc(t.code||'TSK')}</span>`:''}
   </div>
   <label>รายละเอียดงาน<input name="title" required placeholder="เช่น ตรวจสอบความชื้นห้อง CSSD..." value="${esc(t.title)}"></label>
+  <label>หมายเหตุ <small style="color:var(--mu);font-weight:400">(แสดงใต้รายละเอียดงานในตาราง — เว้นว่างได้)</small><input name="note" placeholder="เช่น รออะไหล่, นัดเข้าหน้างาน 09:00 น...." value="${esc(t.note||'')}"></label>
   
   <div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -1434,7 +1438,7 @@ const mainFormSubmit=async e=>{
   e.preventDefault();if(!head)return;
   const f=new FormData(e.target),as=f.getAll('as');
   if(!as.length)return alert('กรุณาเลือกผู้รับผิดชอบอย่างน้อย 1 คน');
-  const o={title:f.get('title').trim(),assignees:as,priority:+f.get('priority'),deadline:(f.get('deadline')||'').trim(),start:(f.get('start')||'').trim(),end:(f.get('end')||'').trim(),progress:Math.round(+f.get('progress'))};
+  const o={title:f.get('title').trim(),note:(f.get('note')||'').trim(),assignees:as,priority:+f.get('priority'),deadline:(f.get('deadline')||'').trim(),start:(f.get('start')||'').trim(),end:(f.get('end')||'').trim(),progress:Math.round(+f.get('progress'))};
   if(o.start&&o.end&&o.end<o.start)return alert('"ถึงวันที่" ต้องไม่ก่อน "เริ่มวันที่"');
   await w(async()=>{
     if(edit)await db.doc('tasks/'+edit.id).update(o);
@@ -1473,7 +1477,7 @@ $('#lf').onsubmit=async e=>{
 };
 
 let unsubs=[];
-const normT=k=>{const d=k.data();return {id:k.id,...d,title:d.title||'',assignees:Array.isArray(d.assignees)?d.assignees:[],progress:Math.min(100,Math.max(0,num(d.progress))),priority:Math.min(3,Math.max(0,Math.round(num(d.priority)))),deadline:d.deadline||'',start:d.start||'',end:d.end||''}};
+const normT=k=>{const d=k.data();return {id:k.id,...d,title:d.title||'',note:d.note||'',assignees:Array.isArray(d.assignees)?d.assignees:[],progress:Math.min(100,Math.max(0,num(d.progress))),priority:Math.min(3,Math.max(0,Math.round(num(d.priority)))),deadline:d.deadline||'',start:d.start||'',end:d.end||''}};
 
 function watchAll(){
   unsubs.forEach(u=>{try{u&&u()}catch(_){}});unsubs=[];
@@ -1551,8 +1555,8 @@ $('#ex').onclick=()=>{
     document.body.appendChild(a);a.click();a.remove();
     return;
   }
-  const h=['ลำดับ','เพิ่มเมื่อ','รายละเอียดงาน','ผู้รับผิดชอบ','ความสำคัญ','Deadline','เริ่มวันที่','ถึงวันที่','สถานะ','วันคงเหลือ','ความคืบหน้า(%)'];
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',r=list().map((t,i)=>[i+1,t.created,t.title,t.assignees.map(nm).join(', '),PR[t.priority],t.deadline,t.start,t.end,status(t),left(t).x,t.progress]);
+  const h=['ลำดับ','เพิ่มเมื่อ','รายละเอียดงาน','หมายเหตุ','ผู้รับผิดชอบ','ความสำคัญ','Deadline','เริ่มวันที่','ถึงวันที่','สถานะ','วันคงเหลือ','ความคืบหน้า(%)'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',r=list().map((t,i)=>[i+1,t.created,t.title,t.note||'',t.assignees.map(nm).join(', '),PR[t.priority],t.deadline,t.start,t.end,status(t),left(t).x,t.progress]);
   const csv='\ufeff'+[h,...r].map(x=>x.map(q).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='workschedule-'+TODAY+'.csv';
   document.body.appendChild(a);a.click();a.remove();
