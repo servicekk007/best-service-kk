@@ -620,7 +620,7 @@ const CNT={tb:()=>T.filter(t=>t.progress<100).length,pm:()=>PM.length,nt_page:()
 const showCnt=k=>CNT[k];
 
 function nav(){
-  const keys=Object.keys(VIEWS).filter(k=>head||(k!=='ct'&&k!=='sl'));
+  const keys=Object.keys(VIEWS).filter(k=>head||(k!=='ct'&&k!=='sl'&&k!=='nt_page'));
   const tNear=T.filter(near).length;
   const pmNear=PM.filter(x=>(x.progress||0)<100&&x.deadline&&dd(x.deadline,TODAY)<=3).length;
   const badg={tb:tNear,pm:pmNear};
@@ -636,7 +636,7 @@ function render(){
   const aid=(a&&a.id&&v.contains(a))?a.id:null;let ps=null,pe=null;
   if(aid){try{ps=a.selectionStart;pe=a.selectionEnd}catch(_){}}
 
-  if(!head&&(view==='ct'||view==='sl'))view='ov';
+  if(!head&&(view==='ct'||view==='sl'||view==='nt_page'))view='ov';
   nav();
   
   $('#rH').className=head?'on':'';
@@ -645,10 +645,10 @@ function render(){
   $('#ttl').textContent=VIEWS[view][0];
   $('#sub').textContent=head?'👑 โหมดหัวหน้างาน: มีสิทธิ์เพิ่ม แก้ไข และลบข้อมูลทั้งหมดในระบบ':'👤 โหมดพนักงาน: จัดการหน้า PM Maintenance ได้เต็มที่ / หน้าอื่นดูและอัปเดต % งานได้';
   
-  const canNew=(view==='pm'||view==='nt_page')||(head&&(view==='tb'||view==='em'));
+  const canNew=(view==='pm')||(head&&(view==='tb'||view==='em'||view==='nt_page'));
   $('#nt').classList.toggle('hide',!canNew||view==='ct'||view==='sl');
   $('#nt').textContent=view==='nt_page'?'＋ เพิ่มโน๊ตใหม่':(view==='pm'?'＋ เพิ่มรายการ PM':'＋ คีย์งานใหม่');
-  const qnc=$('#qnote-cnt');if(qnc)qnc.textContent=Notes.length?'('+Notes.length+')':'';
+  const qnb=$('#qnote');if(qnb)qnb.classList.toggle('hide',!head);const qnc=$('#qnote-cnt');if(qnc)qnc.textContent=(head&&Notes.length)?'('+Notes.length+')':'';
 
   if(view==='ov'){
     if(!head&&(subView==='ov3'||subView==='ov4'||subView==='ov5'))subView='ov1';
@@ -1351,6 +1351,7 @@ function filteredNotes() {
 }
 
 async function toggleNoteCheckItem(noteId, origIdx) {
+  if (!head) return;
   const n = Notes.find(x => x.id === noteId);
   if (!n || !Array.isArray(n.checklist) || !n.checklist[origIdx]) return;
   const nextChk = n.checklist.map((item, i) => i === origIdx ? { ...item, done: !item.done } : item);
@@ -1368,6 +1369,7 @@ async function toggleNoteCheckItem(noteId, origIdx) {
 let lastClearedNoteChk = null;
 
 async function undoClearNoteChecks() {
+  if (!head) return;
   if (!lastClearedNoteChk) return;
   const { noteId, prevChecklist } = lastClearedNoteChk;
   lastClearedNoteChk = null;
@@ -1384,6 +1386,7 @@ async function undoClearNoteChecks() {
 }
 
 async function clearCompletedNoteChecks(noteId) {
+  if (!head) return;
   const n = Notes.find(x => x.id === noteId);
   if (!n || !Array.isArray(n.checklist)) return;
   const doneCnt = n.checklist.filter(c => c.done && (c.text || '').trim() !== '').length;
@@ -1476,6 +1479,7 @@ function renderNoteCards(items, compact = false) {
 }
 
 function notesView() {
+  if (!head) return lock('สมุดโน๊ตจดงาน');
   const items = filteredNotes();
   return `<div class="card hd">
     <div><b style="font-size:18px">📝 สมุดโน๊ตจดงาน & บันทึกช่วยจำ</b><p>จดบันทึกหน้างาน รายการสั่งของ เช็กลิสต์แบบติ๊กถูก หรือนัดหมายด่วน</p></div>
@@ -1493,6 +1497,7 @@ function notesView() {
 }
 
 function openQuickNoteBoard() {
+  if (!head) return;
   const items = [...Notes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || b.created || '').localeCompare(a.updatedAt || a.created || ''));
   $('#pb').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--bd);padding-bottom:10px">
     <div><h3 style="margin:0;font-size:17px">📝 กระดานโน๊ตจดงานด่วน</h3><small style="color:var(--mu)">ติ๊กถูกเช็กลิสต์หรือจดบันทึกสั้นๆ ได้จากทุกหน้า</small></div>
@@ -1548,6 +1553,7 @@ function clearNoteEditorCheckedRows() {
 }
 
 function openNote(id) {
+  if (!head) return;
   editN = Notes.find(x => x.id === id) || null;
   const n = editN || { title: '', body: '', checklist: [], tag: 'ทั่วไป', color: 'yellow', pinned: false, author: head ? 'หัวหน้างาน' : 'พนักงาน' };
   const chkList = Array.isArray(n.checklist) ? n.checklist : [];
@@ -1626,10 +1632,10 @@ function openNote(id) {
       updatedAt: nowStr
     };
     if (editN) {
-      Notes = Notes.map(x => x.id === editN.id ? { id: editN.id, ...data } : x);
+      Notes = Notes.map(x => x.id === editN.id ? { id: editN.id, ...data, _localOnly: !db } : x);
     } else {
       const nid = uid();
-      Notes = [{ id: nid, ...data }, ...Notes];
+      Notes = [{ id: nid, ...data, _localOnly: !db }, ...Notes];
       editN = { id: nid };
     }
     syncNotesLocal();
@@ -1652,6 +1658,7 @@ function openNote(id) {
 }
 
 async function togglePinNote(id) {
+  if (!head) return;
   const n = Notes.find(x => x.id === id);
   if (!n) return;
   const pinned = !n.pinned;
@@ -1666,6 +1673,7 @@ async function togglePinNote(id) {
 }
 
 async function delNote(id) {
+  if (!head) return;
   if (!confirm('ลบโน๊ตนี้?')) return;
   Notes = Notes.filter(x => x.id !== id);
   syncNotesLocal();
@@ -2116,21 +2124,27 @@ function watchAll(){
   };
   unsubs.push(db.collection('tasks').onSnapshot(x=>{markOk();T=x.docs.map(normT);render()},err));
   unsubs.push(db.collection('pm_tasks').onSnapshot(x=>{markOk();PM=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
-  unsubs.push(db.collection('notes').onSnapshot(x=>{
-    markOk();
-    const cloudNotes = x.docs.map(k=>({id:k.id,...k.data()}));
-    // หากบน Cloud ยังว่างแต่ในเครื่องมีโน๊ตเก่าค้างอยู่ ให้ดันขึ้น Cloud อัตโนมัติ
-    if (cloudNotes.length === 0 && Notes.length > 0) {
-      Notes.forEach(n => {
-        const { id, ...rest } = n;
-        db.doc('notes/' + id).set(rest, { merge: true }).catch(()=>{});
-      });
-    } else {
-      Notes = cloudNotes;
-      syncNotesLocal();
-    }
-    render();
-  },err));
+  if (head) {
+    unsubs.push(db.collection('notes').onSnapshot(x=>{
+      markOk();
+      const cloudNotes = x.docs.map(k=>({id:k.id,...k.data()}));
+      const cloudIds = new Set(cloudNotes.map(n=>n.id));
+      // หากบน Cloud มีข้อมูลแล้ว ให้ยึดข้อมูลจาก Cloud เป็นหลัก และถ้ามีโน๊ตในเครื่องที่ยังไม่เคยขึ้น Cloud เลยให้ดันขึ้น
+      if (cloudNotes.length === 0 && Notes.length > 0) {
+        Notes.forEach(n => {
+          const { id, _localOnly, ...rest } = n;
+          db.doc('notes/' + id).set(rest, { merge: true }).catch(()=>{});
+        });
+      } else {
+        const unsyncedLocal = Notes.filter(n => !cloudIds.has(n.id) && n._localOnly);
+        Notes = [...cloudNotes, ...unsyncedLocal];
+        syncNotesLocal();
+      }
+      render();
+    },err));
+  } else {
+    Notes = [];
+  }
   unsubs.push(db.collection('employees').onSnapshot(x=>{markOk();E=x.docs.map(k=>({id:k.id,name:'',role:'',...k.data()}));render()},err));
   unsubs.push(db.collection('contracts').onSnapshot(x=>{markOk();Contracts=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
   unsubs.push(db.collection('sales').onSnapshot(x=>{markOk();Sales=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
@@ -2145,7 +2159,7 @@ function watchAll(){
 }
 window.setUser=isMgr=>{
   head=isMgr===true;
-  if(!head){salesYear='';salesFlt={q:'',s:''};contractFlt={q:'',s:''}}
+  if(!head){salesYear='';salesFlt={q:'',s:''};contractFlt={q:'',s:''};Notes=[];try{localStorage.removeItem('BEST_KK_NOTES')}catch(_){}}
   document.querySelectorAll('.mod.on').forEach(m=>m.classList.remove('on'));
   watchAll();render();
 };
@@ -2270,7 +2284,15 @@ if(FB.apiKey.startsWith("YOUR_")||FB.apiKey.includes("*")){
       if (!mgr) mgr = MANAGER_EMAILS.length === 0 || MANAGER_EMAILS.map(x => x.toLowerCase()).includes(email);
       window.setUser(mgr);
     });
-    window.forceSyncNow = () => {
+    window.forceSyncNow = async () => {
+      if (typeof Notes !== 'undefined' && Array.isArray(Notes)) {
+        for (const n of Notes) {
+          if (n._localOnly && n.id) {
+            const { id, _localOnly, ...rest } = n;
+            try { await setDoc(doc(fs, 'notes/' + id), rest, { merge: true }); n._localOnly = false; } catch (_) {}
+          }
+        }
+      }
       if (typeof watchAll === 'function') {
         watchAll();
         toast('🔄 กำลังดึงข้อมูลล่าสุดจากคลาวด์...');
