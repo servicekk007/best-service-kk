@@ -517,6 +517,40 @@ tbody tr {
   }
 }
 
+
+/* --- Duty Roster (ตารางเวร v28) --- */
+.roster-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.roster-h{background:var(--soft);border-radius:12px;padding:9px 4px;text-align:center;font-weight:800;font-size:12px;border:1px solid var(--bd)}
+.roster-d{min-width:0;min-height:112px;border:1.5px solid var(--bd);border-radius:14px;padding:8px;background:var(--card);display:flex;flex-direction:column;gap:5px;transition:all .2s;position:relative;cursor:pointer}
+.roster-d:hover{border-color:var(--pri);transform:translateY(-2px);box-shadow:0 8px 20px rgba(99,102,241,0.14)}
+.roster-d.e{border-color:transparent;background:transparent;opacity:.25;pointer-events:none}
+.roster-d.wknd{background:color-mix(in srgb,var(--soft) 65%,var(--card))}
+.roster-d.t{border:2px solid var(--pri);background:var(--pri-light)}
+.roster-d.t .rdn{background:var(--pri);color:#fff;border-radius:7px;padding:1px 7px}
+.roster-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}
+.roster-badge{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:9px;font-size:11px;font-weight:700;border:1px solid;overflow:hidden}
+.roster-badge span.rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb-morning{color:#0369a1;background:#e0f2fe;border-color:#7dd3fc}
+.rb-afternoon{color:#b45309;background:#fef3c7;border-color:#fcd34d}
+.rb-night{color:#6d28d9;background:#ede9fe;border-color:#c4b5fd}
+.rb-standby{color:#047857;background:#d1fae5;border-color:#6ee7b7}
+.rb-holiday{color:#be123c;background:#ffe4e6;border-color:#fda4af}
+:root[data-theme=dark] .rb-morning{color:#7dd3fc;background:rgba(14,165,233,.18);border-color:rgba(125,211,252,.35)}
+:root[data-theme=dark] .rb-afternoon{color:#fcd34d;background:rgba(245,158,11,.18);border-color:rgba(252,211,77,.35)}
+:root[data-theme=dark] .rb-night{color:#c4b5fd;background:rgba(139,92,246,.22);border-color:rgba(196,181,253,.35)}
+:root[data-theme=dark] .rb-standby{color:#6ee7b7;background:rgba(16,185,129,.18);border-color:rgba(110,231,183,.35)}
+:root[data-theme=dark] .rb-holiday{color:#fda4af;background:rgba(244,63,94,.2);border-color:rgba(253,164,175,.35)}
+.roster-summary-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rs-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--card);font-size:12px;font-weight:700}
+.roster-mobile-list{display:none}
+@media(max-width:820px){
+  .roster-grid{display:none}
+  .roster-mobile-list{display:flex;flex-direction:column;gap:8px}
+  .rm-day{background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:7px}
+  .rm-day.t{border-color:var(--pri);background:var(--pri-light)}
+  .rm-day.wknd{background:color-mix(in srgb,var(--soft) 70%,var(--card))}
+}
+
 </style></head><body>
 <aside>
  <div class="logo"><img src="logo.png" alt="Logo" onerror="this.style.display='none'"><div><b>BEST SERVICE KK</b><div style="font-size:10px;color:var(--mu);display:flex;align-items:center;gap:6px"><span id="m-sync-dot">⚡ คลาวด์</span><button type="button" onclick="forceSyncNow()" style="border:0;background:none;color:var(--pri);font:700 10px Sarabun,sans-serif;padding:0;cursor:pointer">🔄 รีเฟรชข้อมูล</button></div></div></div>
@@ -546,7 +580,7 @@ const money=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFra
 const kfmt=v=>{v=num(v);const a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(2).replace(/\.?0+$/,'')+'M';if(a>=1e3)return (v/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,'')+'k';return String(Math.round(v))};
 const profitOf=x=>x.profit!=null&&x.profit!==''?num(x.profit):num(x.val)-num(x.cost);
 const pctW=(v,max)=>Math.max(0,Math.min(100,max>0?v/max*100:0));
-let T=[],PM=[],E=[],Contracts=[],Sales=[],Notes=[];
+let T=[],PM=[],E=[],Contracts=[],Sales=[],Notes=[],Rosters=[];let rosterEmpFilter='';let rosterSubMode='calendar';
 
 let ExcelSections=[
   {
@@ -609,13 +643,13 @@ const VIEWS={
   tb:['ตารางงานทั้งหมด (Task List Table)','ตารางงาน'],
   pm:['หัวข้อ PM Maintenance','PM Maintenance'],
   nt_page:['สมุดโน๊ตจดงาน & บันทึกช่วยจำ (Work Notes)','โน๊ตจดงาน'],
-  cal:['ปฏิทินวางแผนงานรายเดือน (Monthly Planner)','ปฏิทินรายเดือน'],
+  cal:['ตารางเวรปฏิบัติงานรายเดือน (Duty Roster)','ตารางเวร'],
   em:['รายชื่อพนักงานในแผนกและการมอบหมายงาน','พนักงานในแผนก'],
   ct:['บริหารจัดการสัญญาโครงการและรายได้','สัญญาโครงการ'],
   sl:['งานขายและติดตามใบเสนอราคา','งานขาย']
 };
-const IC={ov:'📊',tb:'☰',pm:'🔧',nt_page:'📝',cal:'📅',em:'👥',ct:'💼',sl:'📈'};
-const SH={ov:'ภาพรวม',tb:'ตารางงาน',pm:'PM',nt_page:'โน๊ต',cal:'ปฏิทิน',em:'พนักงาน',ct:'สัญญา',sl:'งานขาย'};
+const IC={ov:'📊',tb:'☰',pm:'🔧',nt_page:'📝',cal:'🗓️',em:'👥',ct:'💼',sl:'📈'};
+const SH={ov:'ภาพรวม',tb:'ตารางงาน',pm:'PM',nt_page:'โน๊ต',cal:'ตารางเวร',em:'พนักงาน',ct:'สัญญา',sl:'งานขาย'};
 const CNT={tb:()=>T.filter(t=>t.progress<100).length,pm:()=>PM.length,nt_page:()=>Notes.length,em:()=>E.length,ct:()=>Contracts.length,sl:()=>Sales.length};
 const showCnt=k=>CNT[k];
 
@@ -645,9 +679,9 @@ function render(){
   $('#ttl').textContent=VIEWS[view][0];
   $('#sub').textContent=head?'👑 โหมดหัวหน้างาน: มีสิทธิ์เพิ่ม แก้ไข และลบข้อมูลทั้งหมดในระบบ':'👤 โหมดพนักงาน: จัดการหน้า PM Maintenance ได้เต็มที่ / หน้าอื่นดูและอัปเดต % งานได้';
   
-  const canNew=(view==='pm')||(head&&(view==='tb'||view==='em'||view==='nt_page'));
+  const canNew=(view==='pm')||(head&&(view==='tb'||view==='em'||view==='nt_page'||view==='cal'));
   $('#nt').classList.toggle('hide',!canNew||view==='ct'||view==='sl');
-  $('#nt').textContent=view==='nt_page'?'＋ เพิ่มโน๊ตใหม่':(view==='pm'?'＋ เพิ่มรายการ PM':'＋ คีย์งานใหม่');
+  $('#nt').textContent=view==='nt_page'?'＋ เพิ่มโน๊ตใหม่':(view==='pm'?'＋ เพิ่มรายการ PM':(view==='cal'?'＋ จัดเวร / สุ่มตารางเวร':'＋ คีย์งานใหม่'));
   const qnb=$('#qnote');if(qnb)qnb.classList.toggle('hide',!head);const qnc=$('#qnote-cnt');if(qnc)qnc.textContent=(head&&Notes.length)?'('+Notes.length+')':'';
 
   if(view==='ov'){
@@ -1886,16 +1920,411 @@ function addFilterRow(){
 
 const delPM=id=>confirm('ลบรายการ PM Maintenance นี้?')&&w(async()=>{await db.doc('pm_tasks/'+id).delete();toast('🗑 ลบรายการ PM แล้ว');playBeep('error');document.getElementById('mod').classList.remove('on')});
 
-/* ---------- ปฏิทิน ---------- */
-function cal(){
-  const y=cm.getFullYear(),m=cm.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
-  let h=['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'].map((d,i)=>`<div class="h" style="${i==5?'color:var(--in)':i==6?'color:var(--rd)':''}"><span class="fw">วัน${d}</span><span class="sw">${['จ','อ','พ','พฤ','ศ','ส','อา'][i]}</span></div>`).join('');
-  for(let i=0;i<off;i++)h+='<div class="d e"></div>';
-  for(let d=1;d<=n;d++){
-    const s=ymd(new Date(y,m,d));
-    h+=`<div class="d ${s===TODAY?'t':''} c" onclick="showDay('${s}')"><div style="display:flex;justify-content:space-between"><span class="dn">${d}</span>${head?'<em class="pl">＋</em>':''}</div>${T.filter(t=>t.start&&(t.end||t.start)&&t.start<=s&&s<=(t.end||t.start)).map(t=>`<div class="ev ${t.progress>=100?'ok':''}" style="cursor:pointer" title="${esc(t.title)}" onclick="event.stopPropagation();showT('${esc(t.id)}')">${esc(t.title)}</div>`).join('')}</div>`;
+/* ---------- ตารางเวรปฏิบัติงาน (Duty Roster) ---------- */
+try {
+  const _savedRosters = localStorage.getItem('BEST_KK_ROSTERS');
+  if (_savedRosters) {
+    const _parsedRosters = JSON.parse(_savedRosters);
+    if (Array.isArray(_parsedRosters)) Rosters = _parsedRosters;
   }
-  return `<div class="card hd"><div><b style="font-size:18px">📅 ${TH[m]} ${y+543}</b><p>ปฏิทินวางแผนงานรายเดือน</p></div><div class="tools"><button class="btn" onclick="cm=new Date(${y},${m-1},1);render()">‹</button><button class="btn" onclick="cm=new Date();render()">เดือนปัจจุบัน</button><button class="btn" onclick="cm=new Date(${y},${m+1},1);render()">›</button></div></div><div class="card cal" style="margin-top:16px">${h}</div>`;
+} catch (_) {}
+
+function syncRostersLocal() {
+  try { localStorage.setItem('BEST_KK_ROSTERS', JSON.stringify(Rosters)); } catch (_) {}
+}
+
+const SHIFT_TYPES = [
+  { id: 'morning',   label: 'เวรเช้า (08:30-17:30)', short: 'เช้า',     icon: '☀️', cls: 'rb-morning' },
+  { id: 'standby',   label: 'สแตนด์บาย / On-Call',  short: 'สแตนด์บาย', icon: '📞', cls: 'rb-standby' },
+  { id: 'afternoon', label: 'เวรบ่าย (16:00-24:00)', short: 'บ่าย',     icon: '🌤️', cls: 'rb-afternoon' },
+  { id: 'night',     label: 'เวรดึก (24:00-08:30)',  short: 'ดึก',      icon: '🌙', cls: 'rb-night' },
+  { id: 'holiday',   label: 'เวรวันหยุด / ฉุกเฉิน',  short: 'วันหยุด',   icon: '🚨', cls: 'rb-holiday' }
+];
+const shiftMeta = id => SHIFT_TYPES.find(s => s.id === id) || SHIFT_TYPES[0];
+const TH_DAYS_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+
+function getMonthRosters(y, m) {
+  const ymPrefix = y + '-' + String(m + 1).padStart(2, '0') + '-';
+  return Rosters.filter(r => (r.date || '').startsWith(ymPrefix) && (!rosterEmpFilter || r.empId === rosterEmpFilter));
+}
+
+function cal() {
+  const y = cm.getFullYear(), m = cm.getMonth();
+  const off = (new Date(y, m, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const ymPrefix = y + '-' + String(m + 1).padStart(2, '0') + '-';
+  const allMonthRosters = Rosters.filter(r => (r.date || '').startsWith(ymPrefix));
+  const monthRosters = getMonthRosters(y, m);
+
+  // สรุปจำนวนเวรรายบุคคลในเดือนนี้
+  const empCounts = E.map(e => {
+    const myShifts = allMonthRosters.filter(r => r.empId === e.id);
+    const wkndShifts = myShifts.filter(r => {
+      const dow = new Date(r.date + 'T00:00').getDay();
+      return dow === 0 || dow === 6;
+    }).length;
+    return { emp: e, total: myShifts.length, wknd: wkndShifts };
+  }).sort((a, b) => b.total - a.total);
+
+  // 1. มุมมองปฏิทินตารางเวร (Desktop Grid)
+  let gridHtml = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']
+    .map((d, i) => `<div class="roster-h" style="${i === 5 ? 'color:var(--in)' : i === 6 ? 'color:var(--rd)' : ''}">วัน${d}</div>`).join('');
+  for (let i = 0; i < off; i++) gridHtml += '<div class="roster-d e"></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dtObj = new Date(y, m, d);
+    const s = ymd(dtObj);
+    const dow = dtObj.getDay();
+    const isWknd = dow === 0 || dow === 6;
+    const dayShifts = monthRosters.filter(r => r.date === s).sort((a, b) => {
+      const ia = SHIFT_TYPES.findIndex(x => x.id === a.shift);
+      const ib = SHIFT_TYPES.findIndex(x => x.id === b.shift);
+      return ia - ib;
+    });
+    const dayTasks = T.filter(t => t.deadline === s && t.progress < 100);
+
+    gridHtml += `<div class="roster-d ${s === TODAY ? 't' : ''} ${isWknd ? 'wknd' : ''}" onclick="showRosterDay('${s}')">
+      <div class="roster-top">
+        <span class="rdn" style="${dow === 0 ? 'color:var(--rd)' : dow === 6 ? 'color:var(--in)' : ''}">${d}</span>
+        <span style="display:flex;align-items:center;gap:4px">
+          ${dayTasks.length ? `<span title="มีงานครบกำหนด ${dayTasks.length} งาน" style="font-size:10px;background:color-mix(in srgb,var(--yw) 22%,transparent);color:#b45309;padding:1px 5px;border-radius:6px">📌${dayTasks.length}</span>` : ''}
+          ${head ? '<span style="color:var(--pri);font-size:13px;font-weight:800" title="คลิกเพื่อจัดเวรวันนี้">＋</span>' : ''}
+        </span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:3px;flex:1">
+        ${dayShifts.map(r => {
+          const sm = shiftMeta(r.shift);
+          return `<div class="roster-badge ${sm.cls}" title="${esc(nm(r.empId))} • ${esc(sm.label)}${r.note ? ' (' + esc(r.note) + ')' : ''}">
+            <span>${sm.icon}</span>
+            <span class="rn">${esc(nm(r.empId))}</span>
+          </div>`;
+        }).join('') || `<div style="font-size:10.5px;color:var(--mu);opacity:.55;margin-top:auto">ว่าง</div>`}
+      </div>
+    </div>`;
+  }
+
+  // 2. มุมมองมือถือ (รายการเวรรายวันอ่านง่าย ไม่บีบ)
+  let mobileListHtml = '';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dtObj = new Date(y, m, d);
+    const s = ymd(dtObj);
+    const dow = dtObj.getDay();
+    const isWknd = dow === 0 || dow === 6;
+    const dayShifts = monthRosters.filter(r => r.date === s);
+    if (rosterEmpFilter && !dayShifts.length) continue;
+
+    mobileListHtml += `<div class="rm-day ${s === TODAY ? 't' : ''} ${isWknd ? 'wknd' : ''}" onclick="showRosterDay('${s}')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:13.5px;${dow === 0 ? 'color:var(--rd)' : dow === 6 ? 'color:var(--in)' : ''}">
+          ${s === TODAY ? '📍 วันนี้ • ' : ''}${TH_DAYS_SHORT[dow]} ${d} ${TH[m]} ${y + 543}
+        </b>
+        ${head ? '<span class="pill p1" style="padding:2px 8px;font-size:10.5px">＋ จัดเวร</span>' : `<span style="font-size:11px;color:var(--mu)">${dayShifts.length ? dayShifts.length + ' คน' : 'ไม่มีเวร'}</span>`}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${dayShifts.map(r => {
+          const sm = shiftMeta(r.shift);
+          return `<span class="roster-badge ${sm.cls}">${sm.icon} <b>${esc(nm(r.empId))}</b> <small>(${sm.short})</small></span>`;
+        }).join('') || '<span style="font-size:12px;color:var(--mu)">— ยังไม่ได้จัดผู้เข้าเวร —</span>'}
+      </div>
+    </div>`;
+  }
+  if (!mobileListHtml) {
+    mobileListHtml = '<div class="card" style="text-align:center;color:var(--mu);padding:24px">ไม่พบตารางเวรของพนักงานที่เลือกในเดือนนี้</div>';
+  }
+
+  // 3. มุมมองตารางรายชื่อพนักงาน (Matrix View: แถว=พนักงาน, คอลัมน์=วัน)
+  const matrixHtml = `<div class="tw"><div class="tcard"><table style="min-width:980px;font-size:11.5px">
+    <thead>
+      <tr>
+        <th style="text-align:left;min-width:140px;position:sticky;left:0;z-index:6;background:var(--soft)">พนักงาน</th>
+        ${Array.from({ length: daysInMonth }, (_, idx) => {
+          const d = idx + 1;
+          const dtObj = new Date(y, m, d);
+          const dow = dtObj.getDay();
+          const s = ymd(dtObj);
+          return `<th style="min-width:34px;padding:6px 3px;${s === TODAY ? 'background:var(--pri);color:#fff;' : (dow === 0 ? 'color:var(--rd);' : dow === 6 ? 'color:var(--in);' : '')}">
+            <div>${d}</div><div style="font-size:9.5px;font-weight:500">${TH_DAYS_SHORT[dow]}</div>
+          </th>`;
+        }).join('')}
+        <th style="min-width:56px">รวม</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${E.filter(e => !rosterEmpFilter || e.id === rosterEmpFilter).map(e => {
+        const myShifts = allMonthRosters.filter(r => r.empId === e.id);
+        return `<tr>
+          <td class="l" style="position:sticky;left:0;z-index:4;background:var(--card);font-weight:700;white-space:nowrap">${esc(e.name)}</td>
+          ${Array.from({ length: daysInMonth }, (_, idx) => {
+            const s = ymd(new Date(y, m, idx + 1));
+            const cellShifts = myShifts.filter(r => r.date === s);
+            const badges = cellShifts.map(r => {
+              const sm = shiftMeta(r.shift);
+              return `<span title="${esc(sm.label)}${r.note ? ': ' + esc(r.note) : ''}" style="font-size:13px">${sm.icon}</span>`;
+            }).join('');
+            return `<td onclick="showRosterDay('${s}')" style="padding:5px 2px;cursor:pointer;${s === TODAY ? 'background:var(--pri-light);' : ''}">${badges || '<span style="opacity:.2">·</span>'}</td>`;
+          }).join('')}
+          <td><b>${myShifts.length}</b></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="33" class="empty">ยังไม่มีรายชื่อพนักงาน</td></tr>'}
+    </tbody>
+  </table></div></div>`;
+
+  return `<div class="card hd">
+    <div>
+      <b style="font-size:18px">🗓️ ตารางเวรปฏิบัติงาน • ${TH[m]} ${y + 543}</b>
+      <p>บริหารจัดการตารางเวรเข้าปฏิบัติงาน สแตนด์บาย และเวรวันหยุดของทีมงาน</p>
+    </div>
+    <div class="tools" style="background:none;border:0;padding:0">
+      <button class="btn" onclick="cm=new Date(${y},${m - 1},1);render()">‹ เดือนก่อน</button>
+      <button class="btn" onclick="cm=new Date();render()">เดือนปัจจุบัน</button>
+      <button class="btn" onclick="cm=new Date(${y},${m + 1},1);render()">เดือนถัดไป ›</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:14px 18px;background:var(--soft);display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div class="filter-pill-bar" style="margin-bottom:0">
+        <button type="button" class="f-pill ${rosterEmpFilter === '' ? 'active' : ''}" onclick="rosterEmpFilter='';render()">👥 พนักงานทุกคน (${allMonthRosters.length} เวร)</button>
+        ${E.map(e => {
+          const cnt = allMonthRosters.filter(r => r.empId === e.id).length;
+          return `<button type="button" class="f-pill ${rosterEmpFilter === e.id ? 'active' : ''}" onclick="rosterEmpFilter='${esc(e.id)}';render()">${esc(e.name)} (${cnt})</button>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn ${rosterSubMode === 'calendar' ? 'd' : ''}" style="padding:6px 12px;font-size:12px" onclick="rosterSubMode='calendar';render()">📅 มุมมองปฏิทิน</button>
+        <button type="button" class="btn ${rosterSubMode === 'matrix' ? 'd' : ''}" style="padding:6px 12px;font-size:12px" onclick="rosterSubMode='matrix';render()">📊 ตารางสรุปรายคน</button>
+        ${head ? `<button type="button" class="btn g" style="padding:6px 12px;font-size:12px" onclick="openRosterBulkModal()">⚡ จัดเวรอัตโนมัติ / รายช่วง</button>` : ''}
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px dashed var(--bd)">
+      <div class="legend">
+        ${SHIFT_TYPES.map(st => `<span class="roster-badge ${st.cls}" style="padding:2px 8px;font-size:11px">${st.icon} ${st.short}</span>`).join('')}
+      </div>
+      <small style="color:var(--mu);font-size:11.5px">💡 คลิกที่วันที่ใดก็ได้เพื่อดูรายละเอียดหรือเพิ่ม/แก้ไขเวร</small>
+    </div>
+  </div>
+
+  ${rosterSubMode === 'matrix'
+    ? matrixHtml
+    : `<div class="card" style="padding:14px">
+        <div class="roster-grid">${gridHtml}</div>
+        <div class="roster-mobile-list">${mobileListHtml}</div>
+      </div>`}
+
+  <div class="card" style="padding:16px 18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+      <b style="font-size:14.5px">📊 สรุปจำนวนเวรประจำเดือน ${TH[m]} ${y + 543} (ตรวจสอบความยุติธรรมในการจัดเวร)</b>
+      <small style="color:var(--mu)">รวมทั้งหมด ${allMonthRosters.length} กะเวร</small>
+    </div>
+    <div class="roster-summary-chips">
+      ${empCounts.map(o => `<div class="rs-chip">
+        <span>👤 ${esc(o.emp.name)}</span>
+        <span class="pill p1" style="padding:2px 8px;font-size:11px">รวม ${o.total} เวร</span>
+        ${o.wknd ? `<span class="pill p2" style="padding:2px 8px;font-size:10.5px">ส.-อา. ${o.wknd}</span>` : ''}
+      </div>`).join('') || '<span style="color:var(--mu);font-size:13px">ยังไม่มีรายชื่อพนักงานในระบบ</span>'}
+    </div>
+  </div>`;
+}
+
+function showRosterDay(s) {
+  const d = new Date(s + 'T00:00');
+  const dayShifts = Rosters.filter(r => r.date === s);
+  const dayTasks = T.filter(t => t.start && (t.end || t.start) && t.start <= s && s <= (t.end || t.start));
+
+  $('#pb').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:10px">
+    <div>
+      <h3 style="margin:0">🗓️ ตารางเวรวันที่ ${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear() + 543}</h3>
+      <small style="color:var(--mu)">วัน${['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][d.getDay()]}</small>
+    </div>
+    <button class="ib" onclick="pm.classList.remove('on')">✕</button>
+  </div>
+
+  <div>
+    <b style="font-size:13px;display:block;margin-bottom:6px">👷 รายชื่อผู้เข้าเวรในวันนี้ (${dayShifts.length} รายการ)</b>
+    ${dayShifts.map(r => {
+      const sm = shiftMeta(r.shift);
+      return `<div class="row" style="margin-top:6px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="roster-badge ${sm.cls}">${sm.icon} ${esc(sm.label)}</span>
+          <b>${esc(nm(r.empId))}</b>
+          ${r.note ? `<small style="color:var(--mu)">• ${esc(r.note)}</small>` : ''}
+        </div>
+        ${head ? `<button class="ib del" title="ลบเวรนี้" onclick="delRoster('${esc(r.id)}','${s}')">🗑 ลบ</button>` : ''}
+      </div>`;
+    }).join('') || '<div class="row" style="color:var(--mu)">ยังไม่มีผู้เข้าเวรในวันนี้</div>'}
+  </div>
+
+  ${head ? `<form id="add-roster-day-form" style="border-top:1px dashed var(--bd);padding-top:12px;display:grid;gap:10px">
+    <b style="font-size:13px;color:var(--pri)">＋ เพิ่มผู้เข้าเวรในวันนี้</b>
+    <div class="two">
+      <label>เลือกพนักงาน
+        <select name="empId" required>
+          ${E.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}
+        </select>
+      </label>
+      <label>ประเภทเวร
+        <select name="shift">
+          ${SHIFT_TYPES.map(st => `<option value="${st.id}">${st.icon} ${st.label}</option>`).join('')}
+        </select>
+      </label>
+    </div>
+    <label>หมายเหตุ / พื้นที่รับผิดชอบ <small style="color:var(--mu);font-weight:400">(เว้นว่างได้)</small>
+      <input name="note" placeholder="เช่น ประจำศูนย์ขอนแก่น, สแตนด์บายฉุกเฉิน...">
+    </label>
+    <button class="btn d" style="width:100%;justify-content:center">บันทึกเข้าตารางเวร</button>
+  </form>` : ''}
+
+  ${dayTasks.length ? `<div style="border-top:1px dashed var(--bd);padding-top:10px">
+    <b style="font-size:12.5px;color:var(--mu);display:block;margin-bottom:4px">📌 งานโครงการที่มีกำหนดในวันนี้ (${dayTasks.length})</b>
+    ${dayTasks.map(t => `<div class="row" style="cursor:pointer;padding:7px 12px" onclick="showT('${esc(t.id)}')"><span>${esc(t.title)}</span><span class="pill ${t.progress >= 100 ? 's-done' : 's-run'}">${t.progress}%</span></div>`).join('')}
+  </div>` : ''}`;
+
+  pm.classList.add('on');
+
+  const formEl = document.getElementById('add-roster-day-form');
+  if (formEl) {
+    formEl.onsubmit = async ev => {
+      ev.preventDefault();
+      if (!E.length) return alert('กรุณาเพิ่มรายชื่อพนักงานก่อน');
+      const fd = new FormData(ev.target);
+      const empId = fd.get('empId');
+      const shift = fd.get('shift');
+      const note = (fd.get('note') || '').trim();
+      const id = uid();
+      const rec = { date: s, empId, shift, note, created: TODAY };
+      Rosters = [...Rosters, { id, ...rec }];
+      syncRostersLocal();
+      if (db) {
+        try { await db.doc('rosters/' + id).set(rec); } catch (_) {}
+      }
+      toast('✅ เพิ่มเวรเรียบร้อยแล้ว');
+      playBeep('success');
+      render();
+      showRosterDay(s);
+    };
+  }
+}
+
+async function delRoster(id, reopenDate) {
+  if (!head) return;
+  Rosters = Rosters.filter(r => r.id !== id);
+  syncRostersLocal();
+  if (db) {
+    try { await db.doc('rosters/' + id).delete(); } catch (_) {}
+  }
+  toast('🗑 ลบรายการเวรแล้ว');
+  playBeep('error');
+  render();
+  if (reopenDate) showRosterDay(reopenDate);
+}
+
+function openRosterBulkModal() {
+  if (!head) return;
+  if (!E.length) return alert('กรุณาเพิ่มรายชื่อพนักงานในหน้า "พนักงานในแผนก" ก่อนครับ');
+  const y = cm.getFullYear(), m = cm.getMonth();
+  const firstDay = ymd(new Date(y, m, 1));
+  const lastDay = ymd(new Date(y, m + 1, 0));
+
+  const staffChips = E.map(e => `<label class="staff-chip">
+    <input type="checkbox" name="empIds" value="${esc(e.id)}" checked>
+    <span class="cbox"></span>
+    <span class="s-name">${esc(e.name)}</span>
+  </label>`).join('');
+
+  $('#f').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:10px">
+    <h3 style="margin:0;font-size:17px">⚡ จัดตารางเวรอัตโนมัติ / รายช่วง</h3>
+    <span class="pill p1">${TH[m]} ${y + 543}</span>
+  </div>
+  <p style="margin:0;font-size:12.5px;color:var(--mu)">ระบบจะวนสลับรายชื่อพนักงานที่เลือกให้เข้าเวรอย่างเท่าเทียมกันตามช่วงวันที่กำหนด</p>
+  <div class="two">
+    <label>ตั้งแต่วันที่<input type="date" name="startDate" required value="${firstDay}"></label>
+    <label>ถึงวันที่<input type="date" name="endDate" required value="${lastDay}"></label>
+  </div>
+  <div class="two">
+    <label>ประเภทเวรที่จัด
+      <select name="shift">
+        ${SHIFT_TYPES.map(st => `<option value="${st.id}">${st.icon} ${st.label}</option>`).join('')}
+      </select>
+    </label>
+    <label>รูปแบบการจัดเวร
+      <select name="pattern">
+        <option value="rotate_all">วนคิวทุกวัน (จันทร์ - อาทิตย์)</option>
+        <option value="rotate_wknd">จัดเฉพาะวันหยุด (เสาร์ - อาทิตย์)</option>
+        <option value="rotate_wd">จัดเฉพาะวันทำงาน (จันทร์ - ศุกร์)</option>
+      </select>
+    </label>
+  </div>
+  <div>
+    <label style="margin-bottom:6px">เลือกพนักงานที่จะนำมาวนคิวเข้าเวร</label>
+    <div class="staff-selector">${staffChips}</div>
+  </div>
+  <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px">
+    <input type="checkbox" name="replaceExisting" style="width:16px;height:16px"> ล้างเวรเดิมในช่วงวันที่เลือกก่อนจัดใหม่
+  </label>
+  <div class="tools" style="justify-content:flex-end;margin-top:6px">
+    <button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button>
+    <button class="btn d">⚡ สร้างตารางเวรทันที</button>
+  </div>`;
+  document.getElementById('mod').classList.add('on');
+
+  $('#f').onsubmit = async ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const startDate = fd.get('startDate');
+    const endDate = fd.get('endDate');
+    const shift = fd.get('shift');
+    const pattern = fd.get('pattern');
+    const empIds = fd.getAll('empIds');
+    const replaceExisting = !!fd.get('replaceExisting');
+
+    if (!empIds.length) return alert('กรุณาเลือกพนักงานอย่างน้อย 1 คน');
+    if (endDate < startDate) return alert('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น');
+
+    // สร้างรายการวันที่ในช่วงที่เลือก
+    const targetDates = [];
+    let cur = new Date(startDate + 'T00:00');
+    const endObj = new Date(endDate + 'T00:00');
+    while (cur <= endObj) {
+      const dow = cur.getDay();
+      const isWknd = dow === 0 || dow === 6;
+      if (pattern === 'rotate_all' || (pattern === 'rotate_wknd' && isWknd) || (pattern === 'rotate_wd' && !isWknd)) {
+        targetDates.push(ymd(cur));
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    if (!targetDates.length) return alert('ไม่มีวันที่ตรงตามเงื่อนไขในช่วงเวลาที่เลือก');
+
+    if (replaceExisting) {
+      const toDel = Rosters.filter(r => r.date >= startDate && r.date <= endDate);
+      Rosters = Rosters.filter(r => !(r.date >= startDate && r.date <= endDate));
+      if (db) {
+        for (const old of toDel) {
+          try { await db.doc('rosters/' + old.id).delete(); } catch (_) {}
+        }
+      }
+    }
+
+    const newEntries = targetDates.map((dStr, idx) => {
+      const empId = empIds[idx % empIds.length];
+      return { id: uid(), date: dStr, empId, shift, note: '', created: TODAY };
+    });
+
+    Rosters = [...Rosters, ...newEntries];
+    syncRostersLocal();
+    if (db) {
+      for (const item of newEntries) {
+        const { id, ...rest } = item;
+        try { await db.doc('rosters/' + id).set(rest); } catch (_) {}
+      }
+    }
+
+    toast(`✅ สร้างตารางเวรสำเร็จ ${newEntries.length} วันเรียบร้อยแล้ว`);
+    playBeep('success');
+    document.getElementById('mod').classList.remove('on');
+    render();
+  };
 }
 
 function em(){
@@ -1974,13 +2403,7 @@ function openProgress(id){
   };
 }
 
-function showDay(s){
-  const d=new Date(s+'T00:00'),a=T.filter(t=>t.start&&(t.end||t.start)&&t.start<=s&&s<=(t.end||t.start));
-  $('#pb').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📅 ${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()+543}</h3><button class="ib" onclick="pm.classList.remove('on')">✕</button></div>
-  <div>${a.map(t=>`<div class="row" style="cursor:pointer" onclick="showT('${esc(t.id)}')"><span>${esc(t.title)}</span><span class="pill ${t.progress>=100?'s-done':'s-run'}">${t.progress}%</span></div>`).join('')||'<p style="color:var(--mu)">ไม่มีงานในวันนี้</p>'}</div>
-  ${head?`<button class="btn d" style="width:100%" onclick="pm.classList.remove('on');openT(null,'${s}')">＋ เพิ่มงานวันนี้</button>`:''}`;
-  pm.classList.add('on');
-}
+
 
 async function w(fn){try{if(!db)throw new Error('db not ready');await fn()}catch(e){console.error(e);alert('บันทึกไม่สำเร็จ: ตรวจสอบการเข้าสู่ระบบและสิทธิ์การใช้งาน')}}
 const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -2068,6 +2491,7 @@ const delE=id=>head&&confirm('ลบพนักงานคนนี้?')&&w(a
 $('#nt').onclick=()=> {
   if(view==='pm') openPM();
   else if(view==='nt_page') openNote();
+  else if(view==='cal') openRosterBulkModal();
   else if(view==='ct') openC();
   else if(view==='sl') openS();
   else openT();
@@ -2124,6 +2548,7 @@ function watchAll(){
   };
   unsubs.push(db.collection('tasks').onSnapshot(x=>{markOk();T=x.docs.map(normT);render()},err));
   unsubs.push(db.collection('pm_tasks').onSnapshot(x=>{markOk();PM=x.docs.map(k=>({id:k.id,...k.data()}));render()},err));
+  unsubs.push(db.collection('rosters').onSnapshot(x=>{markOk();Rosters=x.docs.map(k=>({id:k.id,...k.data()}));syncRostersLocal();render()},err));
   if (head) {
     unsubs.push(db.collection('notes').onSnapshot(x=>{
       markOk();
@@ -2206,6 +2631,19 @@ function launchConfetti(){
 }
 
 $('#ex').onclick=()=>{
+  if(view==='cal'){
+    const y=cm.getFullYear(),m=cm.getMonth();
+    const h=['วันที่','วัน','ชื่อพนักงาน','ประเภทเวร','หมายเหตุ'];
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const r=getMonthRosters(y,m).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(item=>{
+      const dow=new Date(item.date+'T00:00').getDay();
+      return [item.date,['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][dow],nm(item.empId),shiftMeta(item.shift).label,item.note||''];
+    });
+    const csv='\ufeff'+[h,...r].map(x=>x.map(q).join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='duty-roster-'+y+'-'+String(m+1).padStart(2,'0')+'.csv';
+    document.body.appendChild(a);a.click();a.remove();
+    return;
+  }
   if(view==='pm'){
     const h=['ลำดับ','รายละเอียดงาน','เดือน','รายการ Filter และจำนวน','หมายเหตุ','Deadline'];
     const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',r=filteredPM().map((x,i)=>[i+1,x.title,x.month,(x.filters&&x.filters.length)?x.filters.map(f=>f.type+' ('+f.count+' ตัว)').join(', '):'ไม่มีการเปลี่ยน Filter',x.note||'',x.deadline]);
