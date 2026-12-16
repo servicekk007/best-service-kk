@@ -1956,16 +1956,6 @@ function cal() {
   const allMonthRosters = Rosters.filter(r => (r.date || '').startsWith(ymPrefix));
   const monthRosters = getMonthRosters(y, m);
 
-  // สรุปจำนวนเวรรายบุคคลในเดือนนี้
-  const empCounts = E.map(e => {
-    const myShifts = allMonthRosters.filter(r => r.empId === e.id);
-    const wkndShifts = myShifts.filter(r => {
-      const dow = new Date(r.date + 'T00:00').getDay();
-      return dow === 0 || dow === 6;
-    }).length;
-    return { emp: e, total: myShifts.length, wknd: wkndShifts };
-  }).sort((a, b) => b.total - a.total);
-
   // 1. มุมมองปฏิทินตารางเวร (Desktop Grid)
   let gridHtml = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']
     .map((d, i) => `<div class="roster-h" style="${i === 5 ? 'color:var(--in)' : i === 6 ? 'color:var(--rd)' : ''}">วัน${d}</div>`).join('');
@@ -2112,19 +2102,7 @@ function cal() {
         <div class="roster-mobile-list">${mobileListHtml}</div>
       </div>`}
 
-  <div class="card" style="padding:16px 18px">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-      <b style="font-size:14.5px">📊 สรุปจำนวนเวรประจำเดือน ${TH[m]} ${y + 543} (ตรวจสอบความยุติธรรมในการจัดเวร)</b>
-      <small style="color:var(--mu)">รวมทั้งหมด ${allMonthRosters.length} กะเวร</small>
-    </div>
-    <div class="roster-summary-chips">
-      ${empCounts.map(o => `<div class="rs-chip">
-        <span>👤 ${esc(o.emp.name)}</span>
-        <span class="pill p1" style="padding:2px 8px;font-size:11px">รวม ${o.total} เวร</span>
-        ${o.wknd ? `<span class="pill p2" style="padding:2px 8px;font-size:10.5px">ส.-อา. ${o.wknd}</span>` : ''}
-      </div>`).join('') || '<span style="color:var(--mu);font-size:13px">ยังไม่มีรายชื่อพนักงานในระบบ</span>'}
-    </div>
-  </div>`;
+`;
 }
 
 function showRosterDay(s) {
