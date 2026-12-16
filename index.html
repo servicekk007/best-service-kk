@@ -591,7 +591,7 @@ const money=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFra
 const kfmt=v=>{v=num(v);const a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(2).replace(/\.?0+$/,'')+'M';if(a>=1e3)return (v/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,'')+'k';return String(Math.round(v))};
 const profitOf=x=>x.profit!=null&&x.profit!==''?num(x.profit):num(x.val)-num(x.cost);
 const pctW=(v,max)=>Math.max(0,Math.min(100,max>0?v/max*100:0));
-let T=[],PM=[],E=[],Contracts=[],Sales=[],Notes=[],Rosters=[];let rosterEmpFilter='';let rosterSubMode='calendar';let rosterMobileMode='all';
+let T=[],PM=[],E=[],Contracts=[],Sales=[],Notes=[],Rosters=[];let rosterEmpFilter='';let rosterSubMode='calendar';let rosterMobileMode='scheduled';
 
 let ExcelSections=[
   {
@@ -615,7 +615,7 @@ let SalesSummary={
   billed: {val:8404485.19, ccs:2359999.21, po:6044485.98}
 };
 
-let view='ov',subView='ov1',head=false,cm=new Date(),flt={q:'',e:'',s:'',p:''},pmMonth='',pmFlt={q:''},salesYear='',salesFlt={q:'',s:''},contractFlt={q:'',s:''},db=null,edit=null,editPM=null,editC=null,editS=null,myId='';
+let view='ov',subView='ov1',head=false,cm=new Date(),flt={q:'',e:'',s:'',p:''},pmMonth='',pmMobileInitDone=false,pmFlt={q:''},salesYear='',salesFlt={q:'',s:''},contractFlt={q:'',s:''},db=null,edit=null,editPM=null,editC=null,editS=null,myId='';
 let sortT={k:'created',d:1},sortC={k:'',d:1},sortS={k:'ccs',d:-1},sortPM={k:'deadline',d:1};
 let loaded={t:false,pm:false,e:false};
 $('#today').textContent=TODAY;
@@ -700,7 +700,13 @@ function render(){
     let tabs=[['ov1','1. หน้าภาพรวมรายงาน'],['ov2','2. Dashboard พนักงาน']];
     if(head)tabs=tabs.concat([['ov3','3. Dashboard สัญญาโครงการ'],['ov4','4. Dashboard งานขาย'],['ov5','5. ตารางสรุปยอดดำเนินการ']]);
     v.innerHTML=`<div class="tabs">${tabs.map(([k,l])=>`<button class="btn ${subView===k?'d':''}" onclick="subView='${k}';render()">${l}</button>`).join('')}</div>`+({ov1:overviewMain,ov2:dash,ov3:contractsDash,ov4:salesDash,ov5:opsDash}[subView])();
-  }else v.innerHTML=({tb,pm:pmView,nt_page:notesView,cal,em,ct:contracts,sl:sales})[view]();
+  }else{
+    if(view==='pm' && !pmMobileInitDone && window.innerWidth<=820){
+      pmMobileInitDone=true;
+      pmMonth=TH[new Date().getMonth()];
+    }
+    v.innerHTML=({tb,pm:pmView,nt_page:notesView,cal,em,ct:contracts,sl:sales})[view]();
+  }
 
   if(view==='tb'){const q=$('#fq');if(q)q.oninput=()=>{flt.q=q.value;const tbody=$('#tbody');if(tbody)tbody.innerHTML=rows();const mc=$('#m-cards');if(mc)mc.innerHTML=renderMobileCards()}}
   if(view==='pm'){const q=$('#pmq');if(q)q.oninput=()=>{pmFlt.q=q.value;const tbody=$('#pm-tbody');if(tbody)tbody.innerHTML=pmRows();const mc=$('#pm-m-cards');if(mc)mc.innerHTML=renderPMMobileCards()}}
@@ -1804,7 +1810,8 @@ function pmRows(){
 
 function pmView(){
   const months=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-  return `<div class="card hd"><div><b style="font-size:18px">🔧 หัวข้อ PM Maintenance</b><p>จัดการและบันทึกรายละเอียดงาน PM (เลือกกรองตามเดือน และเลือกประเภท Filter หลายรายการหรือละไว้ได้)</p></div><button class="btn d" onclick="openPM()">＋ เพิ่มรายการ PM</button></div>
+  const curMonthName = TH[new Date().getMonth()];
+  return `<div class="card hd"><div><b style="font-size:18px">🔧 หัวข้อ PM Maintenance</b><p>จัดการและบันทึกรายละเอียดงาน PM (เลือกกรองตามเดือน และเลือกประเภท Filter หลายรายการหรือละไว้ได้)</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ${pmMonth===curMonthName?'g':''}" onclick="pmMonth='${curMonthName}';render()">📅 เดือนนี้ (${curMonthName})</button><button class="btn d" onclick="openPM()">＋ เพิ่มรายการ PM</button></div></div>
   <div class="card" style="margin-top:16px;padding:12px 16px;background:var(--soft)">
     <div class="filter-pill-bar"><button class="f-pill ${pmMonth===''?'active':''}" onclick="pmMonth='';render()">ทุกเดือน</button>${months.map(m=>`<button class="f-pill ${pmMonth===m?'active':''}" onclick="pmMonth='${m}';render()">${m}</button>`).join('')}</div>
     <input id="pmq" placeholder="ค้นหารายละเอียดงาน, ประเภท Filter, หมายเหตุ..." value="${esc(pmFlt.q)}" oninput="pmFlt.q=this.value;$('#pm-tbody').innerHTML=pmRows();$('#pm-m-cards').innerHTML=renderPMMobileCards()" style="padding:9px 12px;font-size:13px">
