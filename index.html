@@ -1943,9 +1943,12 @@ const SHIFT_TYPES = [
 const shiftMeta = id => SHIFT_TYPES.find(s => s.id === id) || SHIFT_TYPES[0];
 const TH_DAYS_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
+const isRosterStaff = e => !String(e && e.role || '').trim().includes('หัวหน้า');
+const rosterEmployees = () => E.filter(isRosterStaff);
 function getMonthRosters(y, m) {
   const ymPrefix = y + '-' + String(m + 1).padStart(2, '0') + '-';
-  return Rosters.filter(r => (r.date || '').startsWith(ymPrefix) && (!rosterEmpFilter || r.empId === rosterEmpFilter));
+  const validIds = new Set(rosterEmployees().map(e => e.id));
+  return Rosters.filter(r => (r.date || '').startsWith(ymPrefix) && validIds.has(r.empId) && (!rosterEmpFilter || r.empId === rosterEmpFilter));
 }
 
 function cal() {
@@ -1953,7 +1956,10 @@ function cal() {
   const off = (new Date(y, m, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const ymPrefix = y + '-' + String(m + 1).padStart(2, '0') + '-';
-  const allMonthRosters = Rosters.filter(r => (r.date || '').startsWith(ymPrefix));
+  const rEmps = rosterEmployees();
+  const validRosterIds = new Set(rEmps.map(e => e.id));
+  if (rosterEmpFilter && !validRosterIds.has(rosterEmpFilter)) rosterEmpFilter = '';
+  const allMonthRosters = Rosters.filter(r => (r.date || '').startsWith(ymPrefix) && validRosterIds.has(r.empId));
   const monthRosters = getMonthRosters(y, m);
 
   // 1. มุมมองปฏิทินตารางเวร (Desktop Grid)
@@ -2040,7 +2046,7 @@ function cal() {
       </tr>
     </thead>
     <tbody>
-      ${E.filter(e => !rosterEmpFilter || e.id === rosterEmpFilter).map(e => {
+      ${rEmps.filter(e => !rosterEmpFilter || e.id === rosterEmpFilter).map(e => {
         const myShifts = allMonthRosters.filter(r => r.empId === e.id);
         return `<tr>
           <td class="l" style="position:sticky;left:0;z-index:4;background:var(--card);font-weight:700;white-space:nowrap">${esc(e.name)}</td>
@@ -2075,7 +2081,7 @@ function cal() {
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
       <div class="filter-pill-bar" style="margin-bottom:0">
         <button type="button" class="f-pill ${rosterEmpFilter === '' ? 'active' : ''}" onclick="rosterEmpFilter='';render()">👥 พนักงานทุกคน (${allMonthRosters.length} เวร)</button>
-        ${E.map(e => {
+        ${rEmps.map(e => {
           const cnt = allMonthRosters.filter(r => r.empId === e.id).length;
           return `<button type="button" class="f-pill ${rosterEmpFilter === e.id ? 'active' : ''}" onclick="rosterEmpFilter='${esc(e.id)}';render()">${esc(e.name)} (${cnt})</button>`;
         }).join('')}
@@ -2107,7 +2113,9 @@ function cal() {
 
 function showRosterDay(s) {
   const d = new Date(s + 'T00:00');
-  const dayShifts = Rosters.filter(r => r.date === s);
+  const rEmps = rosterEmployees();
+  const validIds = new Set(rEmps.map(e => e.id));
+  const dayShifts = Rosters.filter(r => r.date === s && validIds.has(r.empId));
   const dayTasks = T.filter(t => t.start && (t.end || t.start) && t.start <= s && s <= (t.end || t.start));
 
   $('#pb').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:10px">
@@ -2138,7 +2146,7 @@ function showRosterDay(s) {
     <div class="two">
       <label>เลือกพนักงาน
         <select name="empId" required>
-          ${E.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}
+          ${rEmps.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}
         </select>
       </label>
       <label>ประเภทเวร
@@ -2164,7 +2172,7 @@ function showRosterDay(s) {
   if (formEl) {
     formEl.onsubmit = async ev => {
       ev.preventDefault();
-      if (!E.length) return alert('กรุณาเพิ่มรายชื่อพนักงานก่อน');
+      if (!rEmps.length) return alert('ไม่มีรายชื่อพนักงานตำแหน่ง Service สำหรับจัดเวร');
       const fd = new FormData(ev.target);
       const empId = fd.get('empId');
       const shift = fd.get('shift');
@@ -2199,12 +2207,13 @@ async function delRoster(id, reopenDate) {
 
 function openRosterBulkModal() {
   if (!head) return;
-  if (!E.length) return alert('กรุณาเพิ่มรายชื่อพนักงานในหน้า "พนักงานในแผนก" ก่อนครับ');
+  const rEmps = rosterEmployees();
+  if (!rEmps.length) return alert('ไม่มีรายชื่อพนักงานตำแหน่ง Service สำหรับจัดเวร (ตำแหน่งหัวหน้าจะไม่ถูกนำมาจัดเวร)');
   const y = cm.getFullYear(), m = cm.getMonth();
   const firstDay = ymd(new Date(y, m, 1));
   const lastDay = ymd(new Date(y, m + 1, 0));
 
-  const staffChips = E.map(e => `<label class="staff-chip">
+  const staffChips = rEmps.map(e => `<label class="staff-chip">
     <input type="checkbox" name="empIds" value="${esc(e.id)}" checked>
     <span class="cbox"></span>
     <span class="s-name">${esc(e.name)}</span>
@@ -2315,15 +2324,18 @@ function em(){
 
 function openE(id){
   if(!head)return;
-  const e=E.find(x=>x.id===id)||null,o=e||{name:'',role:''};
+  const e=E.find(x=>x.id===id)||null,o=e||{name:'',role:'Service'};
+  const roleVal=(o.role||'Service').trim();
+  const roleOpts=['Service','หัวหน้า'];
+  if(roleVal && !roleOpts.includes(roleVal)) roleOpts.push(roleVal);
   $('#f').innerHTML=`<h3 style="margin:0">${e?'แก้ไขข้อมูลพนักงาน':'เพิ่มพนักงานใหม่'}</h3>
   <label>ชื่อ-นามสกุล<input name="name" required value="${esc(o.name)}"></label>
-  <label>ตำแหน่ง<input name="role" value="${esc(o.role)}" placeholder="Staff"></label>
+  <label>ตำแหน่ง<select name="role">${roleOpts.map(r=>`<option value="${esc(r)}" ${roleVal===r?'selected':''}>${esc(r)}${r==='หัวหน้า'?' (ไม่แสดงในตารางเวร)':''}</option>`).join('')}</select></label>
   <div class="tools" style="justify-content:flex-end"><button type="button" class="btn" onclick="document.getElementById('mod').classList.remove('on')">ยกเลิก</button><button class="btn d">บันทึก</button></div>`;
   document.getElementById('mod').classList.add('on');
   $('#f').onsubmit=async ev=>{
     ev.preventDefault();
-    const fd=new FormData(ev.target),data={name:fd.get('name').trim(),role:fd.get('role').trim()||'Staff'};
+    const fd=new FormData(ev.target),data={name:fd.get('name').trim(),role:(fd.get('role')||'Service').trim()};
     if(!data.name)return alert('กรุณาระบุชื่อพนักงาน');
     await w(async()=>{
       if(e)await db.doc('employees/'+e.id).update(data);else await db.doc('employees/'+uid()).set(data);
