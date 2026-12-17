@@ -1366,9 +1366,9 @@ try {
   }
 } catch (_) {}
 
-let noteFlt = { q: '', tag: '' };
+let noteFlt = { q: '', tag: '', hideDoneNotes: (localStorage.getItem('BEST_KK_HIDE_DONE_NOTES') !== 'false') };
 let editN = null;
-let noteChkMode = localStorage.getItem('BEST_KK_NOTE_CHK_MODE') || 'bottom'; // 'normal' | 'bottom' | 'hide'
+let noteChkMode = localStorage.getItem('BEST_KK_NOTE_CHK_MODE') || 'hide'; // 'normal' | 'bottom' | 'hide'
 
 function setNoteChkMode(mode) {
   noteChkMode = mode;
@@ -1391,10 +1391,23 @@ const NOTE_COLORS = [
   ['purple', 'ม่วง', '#ddd6fe']
 ];
 
+function isNoteAllChecked(n) {
+  const chk = (Array.isArray(n.checklist) ? n.checklist : []).filter(c => (c.text || '').trim() !== '');
+  return chk.length > 0 && chk.every(c => !!c.done);
+}
+
+function toggleHideDoneNotes() {
+  noteFlt.hideDoneNotes = !noteFlt.hideDoneNotes;
+  try { localStorage.setItem('BEST_KK_HIDE_DONE_NOTES', String(noteFlt.hideDoneNotes)); } catch (_) {}
+  render();
+  if (pm.classList.contains('on')) openQuickNoteBoard();
+}
+
 function filteredNotes() {
   const q = noteFlt.q.trim().toLowerCase();
   return [...Notes]
     .filter(n => {
+      if (noteFlt.hideDoneNotes && isNoteAllChecked(n)) return false;
       const chkTxt = (n.checklist || []).map(c => c.text).join(' ');
       return (!noteFlt.tag || (n.tag || 'ทั่วไป') === noteFlt.tag) && (!q || [n.title, n.body, chkTxt, n.tag, n.author].join(' ').toLowerCase().includes(q));
     })
@@ -1458,14 +1471,18 @@ async function clearCompletedNoteChecks(noteId) {
 }
 
 function renderChkModeBar() {
+  const doneNotesCnt = Notes.filter(isNoteAllChecked).length;
   const modes = [
-    ['bottom', '⬇️ ย้ายข้อที่เสร็จลงล่างสุด'],
     ['hide', '🙈 ซ่อนข้อที่เสร็จแล้ว'],
+    ['bottom', '⬇️ ย้ายข้อที่เสร็จลงล่างสุด'],
     ['normal', '📋 เรียงตามลำดับเดิม']
   ];
-  return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-    <span style="font-size:12px;font-weight:700;color:var(--mu)">การแสดงผลเช็กลิสต์:</span>
-    ${modes.map(([k, lbl]) => `<button type="button" class="f-pill ${noteChkMode === k ? 'active' : ''}" style="padding:5px 11px;font-size:11.5px" onclick="setNoteChkMode('${k}')">${lbl}</button>`).join('')}
+  return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span style="font-size:12px;font-weight:700;color:var(--mu)">การแสดงผลเช็กลิสต์:</span>
+      ${modes.map(([k, lbl]) => `<button type="button" class="f-pill ${noteChkMode === k ? 'active' : ''}" style="padding:5px 11px;font-size:11.5px" onclick="setNoteChkMode('${k}')">${lbl}</button>`).join('')}
+    </div>
+    <button type="button" class="f-pill ${noteFlt.hideDoneNotes ? 'active' : ''}" style="padding:5px 11px;font-size:11.5px" onclick="toggleHideDoneNotes()">${noteFlt.hideDoneNotes ? '✅ ซ่อนโน๊ตที่เช็กครบแล้ว' : '👁 แสดงโน๊ตที่เช็กครบแล้ว'}${doneNotesCnt ? ' ('+doneNotesCnt+')' : ''}</button>
   </div>`;
 }
 
