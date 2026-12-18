@@ -2385,12 +2385,67 @@ function openRosterBulkModal() {
   };
 }
 
+let emKpiMonth = TODAY.slice(0, 7);
+const emTaskMonth = t => (t.deadline || t.end || t.start || t.created || '').slice(0, 7);
+const fmtMonthTH = ym => {
+  if (!ym || ym.length < 7) return 'ไม่ระบุเดือน';
+  const [y, m] = ym.split('-');
+  const mi = parseInt(m, 10) - 1;
+  return (TH[mi] || m) + ' ' + (parseInt(y, 10) + 543);
+};
+const kpiMeta = (pct, cnt) => {
+  if (!cnt) return { lbl: 'ไม่มีงานเดือนนี้', c: 'var(--mu)', cls: 's-wait' };
+  if (pct >= 90) return { lbl: 'ดีเยี่ยม', c: 'var(--gn)', cls: 's-done' };
+  if (pct >= 80) return { lbl: 'ตามเป้า', c: 'var(--bl)', cls: 'p1' };
+  if (pct >= 70) return { lbl: 'เฝ้าระวัง', c: 'var(--yw)', cls: 'p2' };
+  return { lbl: 'เร่งติดตาม', c: 'var(--rd)', cls: 's-late' };
+};
+
 function em(){
-  return `<div class="card hd"><div><b style="font-size:18px">👥 รายชื่อพนักงานในแผนกและการมอบหมายงาน</b></div>${head?'<button class="btn d" onclick="openE()">＋ เพิ่มพนักงานใหม่</button>':''}</div>
-  <div class="grid g2" style="margin-top:16px">${E.map(e=>{const m=mine(e.id);const isHeadRole=!isRosterStaff(e);return `<div class="card"><div class="emp"><div><b>${esc(e.name)}</b> <span class="pill ${isHeadRole?'p2':'p1'}" style="padding:2px 8px;font-size:10.5px;margin-left:4px">${isHeadRole?'👑 หัวหน้า (ไม่เข้าตารางเวร)':'🛠️ '+esc(e.role||'Service')}</span></div>${head?`<span class="acts"><button class="ib" onclick="openE('${esc(e.id)}')">✎</button><button class="ib" style="color:var(--rd)" onclick="delE('${esc(e.id)}')">🗑</button></span>`:''}</div>
-  <div class="row s"><span style="color:var(--tx);font-weight:400">ภารกิจทั้งหมด:</span><span>${m.length} งาน (เสร็จแล้ว ${m.filter(t=>t.progress>=100).length})</span></div>
-  <p style="font-size:12px;color:var(--mu);margin:14px 0 0">งานที่รับผิดชอบ:</p>
-  ${m.map(t=>`<div class="row" style="cursor:pointer" onclick="showT('${esc(t.id)}')"><span>${esc(t.title)}</span><span class="pill ${t.progress>=100?'s-done':'s-run'}">${t.progress}%</span></div>`).join('')||'<div class="row" style="color:var(--mu)">ยังไม่มีงาน</div>'}</div>`}).join('')}</div>`;
+  const curYM = TODAY.slice(0, 7);
+  const months = [...new Set([curYM, ...T.map(emTaskMonth).filter(Boolean)])].sort().reverse();
+  const monthOpts = `<option value="ALL" ${emKpiMonth==='ALL'?'selected':''}>📅 ทุกเดือน (สะสมทั้งหมด)</option>`
+    + months.map(ym => `<option value="${esc(ym)}" ${emKpiMonth===ym?'selected':''}>${esc(fmtMonthTH(ym))}${ym===curYM?' (เดือนนี้)':''}</option>`).join('');
+
+  return `<div class="card hd">
+    <div>
+      <b style="font-size:18px">👥 รายชื่อพนักงานในแผนกและการมอบหมายงาน</b>
+      <p style="margin:4px 0 0;font-size:12px;color:var(--mu)">คำนวณ KPI รายเดือนจากค่าเฉลี่ย % งานที่ทำเสร็จ (${emKpiMonth==='ALL'?'รวมทุกเดือน':esc(fmtMonthTH(emKpiMonth))})</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select onchange="emKpiMonth=this.value;render()" style="width:auto;min-width:190px;padding:8px 12px;font-size:12.5px;border-radius:11px">${monthOpts}</select>
+      ${head?'<button class="btn d" onclick="openE()">＋ เพิ่มพนักงานใหม่</button>':''}
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">${E.map(e=>{
+    const allMine = mine(e.id);
+    const m = emKpiMonth==='ALL' ? allMine : allMine.filter(t => emTaskMonth(t) === emKpiMonth);
+    const isHeadRole = !isRosterStaff(e);
+    const doneCnt = m.filter(t => t.progress >= 100).length;
+    const kpiPct = m.length ? Math.round((m.reduce((s,t)=>s+num(t.progress),0)/m.length)*100)/100 : 0;
+    const doneRate = m.length ? Math.round((doneCnt/m.length)*100) : 0;
+    const km = kpiMeta(kpiPct, m.length);
+
+    return `<div class="card">
+      <div class="emp">
+        <div><b>${esc(e.name)}</b> <span class="pill ${isHeadRole?'p2':'p1'}" style="padding:2px 8px;font-size:10.5px;margin-left:4px">${isHeadRole?'👑 หัวหน้า (ไม่เข้าตารางเวร)':'🛠️ '+esc(e.role||'Service')}</span></div>
+        ${head?`<span class="acts"><button class="ib" onclick="openE('${esc(e.id)}')">✎</button><button class="ib" style="color:var(--rd)" onclick="delE('${esc(e.id)}')">🗑</button></span>`:''}
+      </div>
+      <div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--bd)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:12px;font-weight:700;color:var(--mu)">📊 KPI ${emKpiMonth==='ALL'?'สะสมรวม':'เดือน '+esc(fmtMonthTH(emKpiMonth))}</span>
+          <span class="pill ${km.cls}" style="padding:2px 9px;font-size:10.5px">${km.lbl}</span>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 0 6px;flex-wrap:wrap">
+          <b style="font-size:26px;color:${km.c};line-height:1.1">${m.length?kpiPct.toFixed(2)+'%':'-'}</b>
+          <span style="font-size:12px;color:var(--mu)">เสร็จ <b style="color:var(--tx)">${doneCnt}/${m.length}</b> งาน (ปิดจ็อบ ${m.length?doneRate+'%':'-'})</span>
+        </div>
+        <div class="bar" style="height:7px"><i style="width:${m.length?kpiPct:0}%"></i></div>
+      </div>
+      <p style="font-size:12px;color:var(--mu);margin:12px 0 0">งานที่รับผิดชอบ${emKpiMonth==='ALL'?'':' ในเดือนนี้'}:</p>
+      ${m.map(t=>`<div class="row" style="cursor:pointer" onclick="showT('${esc(t.id)}')"><span>${esc(t.title)}</span><span class="pill ${t.progress>=100?'s-done':'s-run'}">${t.progress}%</span></div>`).join('')||'<div class="row" style="color:var(--mu)">ยังไม่มีงานในช่วงเวลานี้</div>'}
+    </div>`;
+  }).join('')}</div>`;
 }
 
 function openE(id){
