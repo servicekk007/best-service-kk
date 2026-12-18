@@ -2431,6 +2431,11 @@ function em(){
         <div><b>${esc(e.name)}</b> <span class="pill ${isHeadRole?'p2':'p1'}" style="padding:2px 8px;font-size:10.5px;margin-left:4px">${isHeadRole?'👑 หัวหน้า (ไม่เข้าตารางเวร)':'🛠️ '+esc(e.role||'Service')}</span></div>
         ${head?`<span class="acts"><button class="ib" onclick="openE('${esc(e.id)}')">✎</button><button class="ib" style="color:var(--rd)" onclick="delE('${esc(e.id)}')">🗑</button></span>`:''}
       </div>
+      ${isHeadRole ? `
+      <div style="margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--soft);border:1px dashed var(--bd);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--mu)">📊 ตำแหน่งหัวหน้า: <b>ไม่ต้องคิด KPI</b></span>
+        <span class="pill p2" style="padding:2px 9px;font-size:10.5px">ภารกิจ ${doneCnt}/${m.length} งาน</span>
+      </div>` : `
       <div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--bd)">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <span style="font-size:12px;font-weight:700;color:var(--mu)">📊 KPI ${emKpiMonth==='ALL'?'สะสมรวม':'เดือน '+esc(fmtMonthTH(emKpiMonth))}</span>
@@ -2441,7 +2446,7 @@ function em(){
           <span style="font-size:12px;color:var(--mu)">เสร็จ <b style="color:var(--tx)">${doneCnt}/${m.length}</b> งาน (ปิดจ็อบ ${m.length?doneRate+'%':'-'})</span>
         </div>
         <div class="bar" style="height:7px"><i style="width:${m.length?kpiPct:0}%"></i></div>
-      </div>
+      </div>`}
       <p style="font-size:12px;color:var(--mu);margin:12px 0 0">งานที่รับผิดชอบ${emKpiMonth==='ALL'?'':' ในเดือนนี้'}:</p>
       ${m.map(t=>`<div class="row" style="cursor:pointer" onclick="showT('${esc(t.id)}')"><span>${esc(t.title)}</span><span class="pill ${t.progress>=100?'s-done':'s-run'}">${t.progress}%</span></div>`).join('')||'<div class="row" style="color:var(--mu)">ยังไม่มีงานในช่วงเวลานี้</div>'}
     </div>`;
